@@ -1,0 +1,16 @@
+{
+  "name": "a-stage-for-atrisa",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 8080 --bind 127.0.0.1",
+    "test": "node tests/play.mjs",
+    "build": "node build.mjs",
+    "touch": "node tests/touch.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.9",
+    "playwright": "1.61.1",
+    "prettier": "^3.6.2"
+  }
+}

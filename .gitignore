@@ -1,0 +1,6 @@
+node_modules/
+*.zip
+/A Stage for Atrisa.html
+/Preview.jpg
+.DS_Store
+*.log

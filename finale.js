@@ -1,0 +1,122 @@
+import {
+  T,
+  pi,
+  s,
+  c,
+  rand,
+  vec,
+  mesh,
+  group,
+  place,
+  ball,
+  box,
+  cyl,
+  ring,
+  line,
+  rod,
+  star,
+  glow,
+  pool,
+  texture,
+  flat,
+  sign,
+  batch,
+  lamp,
+  snow,
+} from './craft.js'
+import { bend } from './seoul.js'
+export function keepsake(parent, street) {
+  let g = group(parent, 0, 1.18, -6.23),
+    turn = group(g, 0, 0.49, 0),
+    base = group(g),
+    city = group(turn, 0, 0, 0.58)
+  city.scale.set(0.165, 0.187, 0.099)
+  city.add(street.houses.clone())
+  for (let i = 1; i < 6; i += 2) {
+    let lights = street.strings[i].clone()
+    lights.visible = true
+    city.add(lights)
+  }
+  cyl(base, '#5e2630', 0, 0.22, 0, 3.54, 0.56, 3.28, 96)
+  for (let y of [0.04, 0.15, 0.43]) cyl(base, '#dfa047', 0, y, 0, 3.59 - y * 0.44, 0.076, 3.59 - y * 0.44, 96)
+  cyl(turn, '#dae9ff', 0, -0.013, 0, 3.31, 0.092, 3.3, 96)
+  for (let j = 0; j < 68; j++)
+    ball(turn, '#dbe5ff', 3.13 * s(j * 0.0924), 0.024, 3.13 * c(j * 0.0924), 0.185, 0.071, 0.18, 7)
+  let tower = group(turn, 0.39, 0.032, -2.75)
+  cyl(tower, '#edc3b9', 0, 1.36, 0, 0.086, 2.69, 0.048)
+  cyl(tower, '!#f5829c', 0, 2.55, 0, 0.177, 0.23, 0.198)
+  cyl(tower, '!#ffc698', 0, 2.92, 0, 0.022, 0.66, 0.013)
+  glow(tower, 0, 3.25, 0, 0.4)
+  let figures = []
+  for (let i = 0; i < 5; i++) {
+    let m = group(city)
+    cyl(m, ['#c92338', '#4d7694', '#fff4c9', '#345441', '#bd6541'][i], 0, 0.69, 0, 0.47, 1.24, 0.286)
+    ball(m, '#ffc4a5', 0, 1.57, 0, 0.377)
+    ball(m, '#392332', 0, 1.738, 0, 0.398, 0.297, 0.401)
+    figures.push(m)
+  }
+  let plaque = sign(g, 'For Atrisa — Christmas 2026', 0, 0.271, 3.556, 3.13, 0.37, '#ffcb78', '#592333')
+  const glass = mesh(
+    g,
+    new T.SphereGeometry(3.66, 72, 48, 0, pi * 2, 0, pi * 0.638),
+    new T.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: T.AdditiveBlending,
+      side: T.DoubleSide,
+      vertexShader:
+        'varying vec3 N,V;void main(){vec4 v=modelViewMatrix*vec4(position,1.);N=normalMatrix*normal;V=-v.xyz;gl_Position=projectionMatrix*v;}',
+      fragmentShader: `varying vec3 N,V;void main(){
+ vec3 n=normalize(N),v=normalize(V);float fres=pow(1.-abs(dot(n,v)),3.6);
+ float a=pow(max(0.,dot(n,normalize(vec3(-.57,.67,.43)))),100.);
+ float b=pow(max(0.,dot(n,normalize(vec3(.8,.32,.49)))),200.);
+ gl_FragColor=vec4(.62,.79,1.,.017+.43*fres+.41*a+.35*b);}`,
+    }),
+    0,
+    1.96,
+    0,
+  )
+  let flakes = snow(g, 1100, 6.4, 5.08, 6.4, 0.046)
+  flakes.position.y = 0.54
+  flakes.material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader.replace(
+      '#include <project_vertex>',
+      '#include <project_vertex>\nif(distance(position,vec3(0.,1.42,0.))>3.56)gl_Position=vec4(3.,3.,3.,1.);',
+    )
+  }
+  let rain = group(parent),
+    stars = []
+  for (let i = 0; i < 74; i++)
+    stars.push(star(rain, rand() * 13 - 6.5, rand() * 10 + 1, -rand() * 8 - 2, 0.04 + rand() * 0.1))
+  const indoor = snow(rain, 1500, 16, 11, 14, 0.054)
+  indoor.position.z = -4
+  let envelope = group(parent, -0.23, 1.22, -2.24)
+  box(envelope, '#fff0bd', 0, 0, 0, 0.56, 0.035, 0.329)
+  cyl(envelope, '#a7102e', 0, 0.033, 0, 0.063, 0.021)
+  glow(envelope, 0, 0.07, 0, 0.92, '#ffda88')
+  return {
+    g,
+    turn,
+    rain,
+    glass,
+    plaque,
+    envelope,
+    flakes,
+    tick(dt, t, shake) {
+      figures.forEach((f, i) => {
+        let z = 18 * s(t * 0.2 + i * 2) - 4
+        f.position.set(bend(z) + (i % 2 ? 1 : -1) * 1.24, 0.32 + Math.abs(s(t * 5 + i)) * 0.11, z)
+      })
+      if (rain.visible) {
+        indoor.tick(dt, t)
+        stars.forEach((m, i) => {
+          m.position.y -= dt * (0.44 + (i % 7) * 0.084)
+          if (m.position.y < 1) m.position.y += 9
+          m.rotation.y = t * 1.76 + i
+          m.rotation.z = t * 0.39 + i
+        })
+      }
+      if (flakes.visible) flakes.tick(dt, t, 1 + shake * 8)
+    },
+  }
+}
