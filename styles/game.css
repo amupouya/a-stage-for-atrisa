@@ -405,13 +405,22 @@ p {
   font-family: Caps;
 }
 #panel.verse {
-  background: linear-gradient(90deg, #040313cd, #08041c70);
+  background: radial-gradient(ellipse at center, #08061de6 5%, #0e0a21bb 45%, #05051985);
+  animation: appear 1.12s both;
   text-shadow: 0 2px 9px #170512;
 }
 .verse p {
-  font-size: clamp(22px, 3.8vh, 38px);
+  text-wrap: balance;
+  font-size: clamp(19px, min(5.85vw, 3.95vh), 38px);
   animation: appear 1.45s both;
-  margin: 0.18em 0;
+  margin: 0.23em 0;
+}
+.verse > div {
+  padding: 2vh 6vw;
+}
+.verse p[lang='ko'] {
+  word-break: keep-all;
+  font-size: clamp(18px, min(5.3vw, 3.6vh), 34px);
 }
 .verse .writing {
   font-size: clamp(40px, 7vh, 74px);
@@ -434,7 +443,10 @@ p {
     font-size: 18px;
   }
   #notice {
-    bottom: 32%;
+    top: calc(var(--safe) + 77px);
+    bottom: auto;
+    font-size: 17px;
+    max-width: min(90vw, 410px);
   }
 }
 @media (max-aspect-ratio: 1/1) {
@@ -499,7 +511,9 @@ p {
     margin-bottom: 8px;
   }
   #notice {
-    bottom: 37%;
+    bottom: auto;
+    top: 21%;
+    font-size: 15px;
   }
   #act {
     font-size: 12px;
@@ -769,4 +783,18 @@ p {
   50% {
     filter: drop-shadow(0 0 9px #ffbc5766) brightness(1.09);
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #panel.verse,
+  .verse p {
+    animation: none;
+  }
+}
+
+body[data-shot] nav:not(:hover):not(:focus-within) {
+  opacity: 0.34;
+}
+nav {
+  transition: opacity 0.55s;
 }

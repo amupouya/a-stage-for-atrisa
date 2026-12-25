@@ -31,6 +31,7 @@ try {
   await page.goto('http://127.0.0.1:8080/')
   await page.evaluate(async () => {
     const { T } = await import('./src/world/craft.js')
+    const { stops } = await import('./src/game/locations.js')
     const { createWorld } = await import('./src/world/create.js')
     const { createCameraRig } = await import('./src/game/camera.js')
     const { createPerformance } = await import('./src/game/performance.js')
@@ -66,6 +67,7 @@ try {
       close,
       speed = 0,
       angle = 0,
+      shop,
     }) => {
       scene.showArea(area)
       scene.marker.visible = false
@@ -75,13 +77,18 @@ try {
       hero.visible = true
       cat.position.set(x + 0.8, 0, z - 0.9)
       cat.rotation.y = -2.7
-      cat.visible = chapter > 0
+      cat.visible = true
+      if (chapter === 0) {
+        cat.position.set(1.63, 0, 16.35)
+        cat.rotation.y = -0.52
+        cat.greet(4.5 + 5.12)
+      }
       scene.letter.visible = chapter === 0
       scene.stars.forEach((m) => (m.visible = chapter === 1))
-      scene.cafe.boxLid.rotation.x = 0
+      scene.cafe.openBox(0)
       scene.cafe.lampGlow.intensity = 14
       if (mode === 'box') {
-        scene.cafe.boxLid.rotation.x = -1.84
+        scene.cafe.openBox(3)
         scene.cafe.lampGlow.intensity = 37
       }
       if (mode === 'ending' || mode === 'globe') {
@@ -98,7 +105,12 @@ try {
       scene.animateWeather(0.02, time, area)
       hero.tick(speed ? 0.19 : 0.02, time, speed, mode === 'ending' ? 1 : 0, 0)
       cat.tick(time, speed ? 1 : 0)
-      rig({ hero, area, mode, chapter, orbit, elapsed }, 0.01, true)
+      const found = stops[shop]
+      if (found) {
+        hero.visible = cat.visible = scene.stars[shop].visible = false
+        scene.animateWish(found, elapsed)
+      } else scene.animateWish(null, 0)
+      rig({ hero, area, mode, chapter, orbit, elapsed, found }, 0.01, true)
       if (close) {
         const pet = close === 'cat',
           subject = pet ? cat : hero
@@ -129,7 +141,11 @@ try {
     paws: { close: 'cat', angle: 1.3, z: 10, speed: 2 },
     tail: { close: 'cat', angle: 2.7, z: 10 },
     intro: { mode: 'intro', elapsed: 0.5, z: 18, chapter: 0 },
+    invitation: { mode: 'intro', elapsed: 5.8, z: 18, chapter: 0 },
     street: { z: 18, chapter: 0 },
+    wish0: { mode: 'wish', shop: 0, z: 18, elapsed: 0.92 },
+    wish1: { mode: 'wish', shop: 1, z: 10, elapsed: 1.26 },
+    wish2: { mode: 'wish', shop: 2, z: -1.6, elapsed: 1.92 },
     books: { x: -2, z: 18, orbit: 0.38 },
     florist: { x: -1, z: 11, orbit: 0.44 },
     cart: { z: 8, orbit: -0.42 },
@@ -141,16 +157,21 @@ try {
     theatre: { x: 0.6, z: -25.5, chapter: 4 },
     cafe: { area: 'cafe', z: 2.86 },
     pastry: { area: 'cafe', x: 2, z: 1.5 },
-    box: { area: 'cafe', z: -1.6, mode: 'box' },
+    box: { area: 'cafe', z: -1.6, mode: 'box', elapsed: 2.86 },
     gallery: { area: 'gallery', z: 2.86 },
     vase: { area: 'gallery', x: -2, z: 1.5 },
     puzzle: { area: 'gallery', mode: 'lights', z: -1 },
     hall: { area: 'theatre', z: 10.94 },
     row: { area: 'theatre', z: 4.7 },
+    reaction: { area: 'theatre', mode: 'ending', elapsed: 2.85, z: 0.26 },
+    house: { area: 'theatre', mode: 'ending', elapsed: 5, z: 0.26 },
     curtains: { area: 'theatre', mode: 'ending', elapsed: 8.5, z: 0.26 },
     model: { area: 'theatre', mode: 'ending', elapsed: 13, z: 0.26 },
-    bow: { area: 'theatre', mode: 'ending', elapsed: 18, z: 0.26 },
-    globe: { area: 'theatre', mode: 'globe', elapsed: 21, z: 0.26 },
+    delivery: { area: 'theatre', mode: 'ending', elapsed: 17.65, z: 0.26 },
+    bow: { area: 'theatre', mode: 'ending', elapsed: 19.95, z: 0.26 },
+    salute: { area: 'theatre', mode: 'ending', elapsed: 21.56, z: 0.26 },
+    letter: { area: 'theatre', mode: 'ending', elapsed: 25.48, z: 0.26 },
+    globe: { area: 'theatre', mode: 'globe', elapsed: 25.5, z: 0.26 },
   }
   for (const [name, settings] of Object.entries(marks)) {
     if (process.argv.length > 3 && !process.argv.slice(3).includes(name)) continue

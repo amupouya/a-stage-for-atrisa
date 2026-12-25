@@ -91,6 +91,10 @@ export function createMovement({ held, stick, feet, closest, gap, objectives }) 
       marker.position.y = 1.76 + 0.11 * s(t * 2.7)
       marker.rotation.y = 0.54 * s(t)
     }
+    if (!chapter) {
+      cat.tick(t, 0)
+      return
+    }
     let target = area === 'street' ? a : objectives()[0],
       lead = guideUntil > t || gap(target) < 5.4
     let goal = target.p.clone().sub(p)
@@ -107,8 +111,11 @@ export function createMovement({ held, stick, feet, closest, gap, objectives }) 
       let a = Math.atan2(v.x, v.z) - cat.rotation.y
       cat.rotation.y += Math.atan2(s(a), c(a)) * (1 - Math.exp(-dt * 9))
       cat.position.addScaledVector(v.normalize(), Math.min(dist, dt * (dist > 1 ? 4.74 : 2.31)))
+    } else {
+      const turn = Math.atan2(p.x - cat.position.x, p.z - cat.position.z) - cat.rotation.y
+      cat.rotation.y += Math.atan2(s(turn), c(turn)) * (1 - Math.exp(-dt * 4.4))
     }
-    cat.tick(t, Math.min(1, dist * 3))
+    cat.tick(t, Math.min(1, Math.max(0, dist - 0.12) * 3))
   }
 
   return (state, dt) => {

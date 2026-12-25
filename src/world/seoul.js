@@ -1,3 +1,4 @@
+import { toyTheatre } from './paper.js'
 import { streetLife } from './life.js'
 import { boughs, roofSurface, brackets, display, merchandise, snowLight } from './shopfronts.js'
 import {
@@ -247,6 +248,9 @@ function shop(p, name, x, z, side, index, life) {
       0.42 + rand() * 0.36,
       compact ? 7 : 9,
     )
+  if (['책방', '꽃집', '선물 가게', '별빛 카페', '그림 화랑'].includes(name)) {
+    toyTheatre(g, name === '책방' ? 0 : /꽃|카페/.test(name) ? 1 : 2)
+  }
   let stall = group(g, -2, 0.23, 0.95)
   box(stall, wood, 0, 0.32, 0, 1.52, 0.62, 0.62)
   box(stall, '#bd7042', 0, 0.68, 0, 1.62, 0.088, 0.75)
@@ -435,7 +439,12 @@ export function street(scene) {
       let x = bend(z) + side * 5.45
       shop(houses, shops[j][(side + 1) / 2], x, z, side, j + (side === 1 ? 3 : 0), life)
       if (j % 2 === 0 || side < 0)
-        pineTree(houses, x - side * 1.68, z - 2.85, j === 1 ? 1.87 : 2.55 + rand() * 1.77)
+        pineTree(
+          houses,
+          x - side * 1.68,
+          z - (side === 1 && j === 2 ? 3.88 : 2.85),
+          j === 1 ? 1.87 : 2.55 + rand() * 1.77,
+        )
       if (j % 2 === 0) {
         let q = group(houses, x - side * 1.14, 0, z + 3.44)
         cyl(q, trim, 0, 3.6, 0, 0.095, 7.2)

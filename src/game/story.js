@@ -1,3 +1,4 @@
+import { opening } from './direction.js'
 import { bindControls } from './controls.js'
 import { pi, s, clamp, ease } from '../world/craft.js'
 import { createWorld } from '../world/create.js'
@@ -27,6 +28,7 @@ export function createStory(camera, world, beginMusic) {
     orbit = 0,
     walkTo,
     reach = 0
+  let found
   let scene, outside, cafe, hero, cat, marker, letter, stars
   function build() {
     scene = createWorld(world)
@@ -45,7 +47,7 @@ export function createStory(camera, world, beginMusic) {
     ready = true
   }
   function frameCamera(dt, snap = false) {
-    rig({ hero, area, chapter, mode, elapsed, orbit }, dt, snap)
+    rig({ hero, area, chapter, mode, elapsed, orbit, found }, dt, snap)
   }
   function card(...args) {
     change('card')
@@ -57,10 +59,14 @@ export function createStory(camera, world, beginMusic) {
     orbit = 0
     walkTo = null
     controls.reset()
-    score(name)
+    if (ready) score(name)
   }
   function change(name) {
     controls.reset()
+    document.body.toggleAttribute(
+      'data-shot',
+      ['intro', 'wish', 'box', 'solved', 'doors', 'ending', 'verse', 'transform'].includes(name),
+    )
     mode = name
     elapsed = 0
     walkTo = null
@@ -91,6 +97,7 @@ export function createStory(camera, world, beginMusic) {
   $('begin').onclick = async () => {
     if (mode !== 'title') return
     beginMusic()
+    score('intro')
     mode = 'loading'
     $('fade').style.opacity = 1
     await Promise.all([wait(630), document.fonts.load('20px Korea'), document.fonts.load('18px Caps')])
@@ -116,6 +123,7 @@ export function createStory(camera, world, beginMusic) {
   $('guide').onclick = () => {
     let a = area === 'street' ? closest() : objectives()[0]
     guideUntil = t + 12
+    cat.greet(t)
     fx('cat', clamp(cat.position.x - hero.position.x, -1, 1))
     say(
       a.name +
@@ -161,21 +169,28 @@ export function createStory(camera, world, beginMusic) {
     })
   }
   function collect(a) {
-    const i = stops.indexOf(a)
+    found = a
+    change('wish')
     a.obj.visible = false
-    outside.strings[2 * i + 1].visible = true
-    fx('star')
+    fx('paper', a.side * 0.4)
+  }
+  function starCard(a) {
+    const i = stops.indexOf(a)
     card(
       'Paper star  ·  ' + stars.filter((m) => !m.visible).length + ' of 3',
       a.name,
       a.text,
       'Light the street',
       () => {
+        outside.strings[2 * i + 1].visible = true
+        cat.greet(t)
         if (stars.some((m) => m.visible)) {
           change('walk')
           guideUntil = t + 6
           return
         }
+        score('hush')
+        fx('distant')
         card(
           'The Midnight Theatre  ·  Script Ⅰ',
           'The Street of Wishes',
@@ -183,6 +198,7 @@ export function createStory(camera, world, beginMusic) {
           'Follow the music',
           () => {
             chapter = 2
+            score('street')
             change('walk')
             guideUntil = t + 8
           },
@@ -201,7 +217,7 @@ export function createStory(camera, world, beginMusic) {
     walkTo = null
     if (a === entry) {
       letter.visible = false
-      fx('glint')
+      fx('paper')
       card(
         'Seoul  ·  December 25, 2026',
         'To Atrisa Ghafari,',
@@ -214,7 +230,8 @@ export function createStory(camera, world, beginMusic) {
         chapter = 1
         change('walk')
         guideUntil = t + 7
-        fx('cat')
+        cat.greet(t)
+        fx('cat', 0.35)
         say('Look for folded stars by the bookshop, florist and gift shop.', 5700)
       }
     } else if (a === exit) leave()
@@ -231,6 +248,7 @@ export function createStory(camera, world, beginMusic) {
         () => change('walk'),
       )
     } else if (chapter === 4) {
+      score('hush')
       change('doors')
       fx('curtain')
     } else enter(chapter === 2 ? 'cafe' : 'gallery')
@@ -273,7 +291,7 @@ export function createStory(camera, world, beginMusic) {
         stars.forEach((m) => (m.visible = true))
         outside.strings.forEach((m) => (m.visible = false))
         outside.doors.forEach((m) => (m.rotation.y = 0))
-        cafe.boxLid.rotation.x = 0
+        cafe.openBox(0)
         cafe.lampGlow.intensity = 12
         hero.visible = cat.visible = true
         hero.position.set(0, 0, 18)
@@ -288,7 +306,12 @@ export function createStory(camera, world, beginMusic) {
     t += dt
     elapsed += dt
     speed = 0
-    if (mode === 'intro' && elapsed > 7.72) {
+    if (mode === 'intro' && elapsed - dt < opening.paw && elapsed >= opening.paw) {
+      cat.greet(t)
+      fx('bell', 0.28)
+    }
+    if (mode === 'intro' && elapsed > opening.walk) {
+      score('street')
       change('walk')
       say(
         matchMedia('(pointer:coarse)').matches
@@ -303,13 +326,17 @@ export function createStory(camera, world, beginMusic) {
       marker.visible = false
       cat.tick(t, 0)
     }
+    if (mode === 'wish') {
+      if (elapsed - dt < 0.44 && elapsed >= 0.44) fx('star')
+      if (elapsed > 2.12) starCard(found)
+    }
     if (mode === 'doors') {
       outside.doors.forEach((q, i) => (q.rotation.y = (i ? 1 : -1) * ease(elapsed / 2.5) * 1.62))
       if (elapsed > 3.32) enter('theatre')
     }
     if (mode === 'box') {
       cafe.lampGlow.intensity = 12 + ease(elapsed / 2) * 25
-      cafe.boxLid.rotation.x = -ease((elapsed - 0.56) / 1.69) * 1.84
+      cafe.openBox(elapsed)
       if (elapsed > 3.7)
         card(
           'The Midnight Theatre  ·  Script Ⅱ',
@@ -332,8 +359,8 @@ export function createStory(camera, world, beginMusic) {
       )
     const onStage = ['ending', 'verse', 'transform', 'globe'].includes(mode)
     if (onStage) finale.update({ elapsed, mode, drag: controls.dragging, t }, dt)
-    cat.visible = chapter > 0 && !onStage
-    if (chapter === 1 && elapsed < 1 && mode === 'walk') cat.scale.setScalar(0.7 + ease(elapsed) * 0.3)
+    cat.visible = !onStage && mode !== 'wish'
+    if (area === 'street') hero.visible = mode !== 'wish'
     reach = Math.max(0, reach - dt * 1.7)
     hero.tick(
       dt,
@@ -343,6 +370,7 @@ export function createStory(camera, world, beginMusic) {
       s(reach * pi),
     )
     scene.animateWeather(dt, t, area)
+    scene.animateWish(mode === 'wish' ? found : null, elapsed)
     lightsPuzzle.update(dt)
     frameCamera(dt)
   }

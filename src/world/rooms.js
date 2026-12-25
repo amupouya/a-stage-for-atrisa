@@ -1,3 +1,4 @@
+import { paperStar } from './paper.js'
 import { stageSet } from './scenery.js'
 import {
   planks,
@@ -12,6 +13,7 @@ import {
 import {
   T,
   compact,
+  ease,
   pi,
   s,
   c,
@@ -121,7 +123,7 @@ export function interior(parent, isCafe) {
   let g = group(parent),
     fixed = group(g),
     steam = [],
-    boxLid
+    openBox
   planks(fixed, 0, 0, 12, 12, isCafe ? 'walnut' : 'jade')
   box(fixed, isCafe ? '#204238' : '#163d46', 0, 3, -5.7, 12, 6, 0.22)
   box(fixed, dark, 0, 0.61, -5.48, 12, 1.23, 0.16)
@@ -221,13 +223,25 @@ export function interior(parent, isCafe) {
     pool(q, 1.02, 2.474, 0, 0.95, 0.73)
     pool(fixed, 0, 0.019, -3.86, 5.1, 3.96)
     for (let i of [-1, 1]) pool(fixed, 1.46 * i, 0.018, -3.81, 0.94, 0.88)
-    boxLid = group(g, 1.02, 2.8, -4.83)
+    const boxLid = group(g, 1.02, 2.8, -4.83)
     box(boxLid, wood, 0, 0, 0.24, 0.63, 0.123, 0.51, 0.032)
     box(boxLid, brass, 0, -0.071, 0.24, 0.538, 0.021, 0.414)
     box(boxLid, dark, 0, -0.084, 0.24, 0.487, 0.012, 0.357)
     cafeDetails(fixed, q, boxLid)
-    star(q, 1.02, 2.91, 0.06, 0.133)
-    glow(q, 1.02, 2.927, 0.091, 0.93, '#ffb432', 0.82)
+    const ticket = sign(q, 'A1', 0.46, 2.532, 0.272, 0.27, 0.14, '#f4cb82', '#78162d')
+    ticket.rotation.set(-0.41, 0.19, -0.09)
+    const tune = group(g, 1.02, 2.795, -4.52)
+    paperStar(tune, 0, 0, 0, 0.134)
+    glow(tune, 0, 0, 0.031, 0.93, '#ffb432', 0.71)
+    openBox = (seconds) => {
+      boxLid.rotation.x = -ease((seconds - 0.56) / 1.69) * 1.84
+      const u = ease((seconds - 1.42) / 1.26)
+      tune.visible = u > 0
+      tune.position.y = 2.795 + 0.604 * u
+      tune.scale.setScalar(u)
+      tune.rotation.y = (1 - u) * pi * 2
+    }
+    openBox(0)
   } else {
     constellation(fixed)
     for (let side of [-1, 1]) painting(fixed, side * 4, 2.76, -5.32, side < 0 ? 0 : 1)
@@ -251,7 +265,7 @@ export function interior(parent, isCafe) {
     }
   }
   batch(fixed)
-  return { g, steam, boxLid, lampGlow }
+  return { g, steam, openBox, lampGlow }
 }
 function velvet(p, x) {
   let g = group(p, x, 0, -2.93)
@@ -340,6 +354,19 @@ export function auditorium(parent) {
   for (let z = 1; z <= 11; z += 1.55)
     for (let i = 0; i < 5; i++) for (let j of [-1, 1]) seat(j * (1.97 + i * 1.116), z, false)
   seat(0, 0.35, true)
+  // Reverse angle from the apron, behind A1.
+  box(q, '#281629', 0, 4.7, 16.9, 19, 10, 0.25)
+  for (const side of [-1, 1]) {
+    box(q, '#621c35', side * 1.14, 1.86, 16.69, 2.24, 3.72, 0.12)
+    for (let i = 0; i < 4; i++) {
+      let x = side * (2.45 + i * 1.61)
+      box(q, brass, x, 2.44, 16.55, 0.063, 4.88, 0.12)
+      ball(q, '!#ffde8e', x, 2.64, 16.36, 0.094, 0.15, 0.09)
+      glow(q, x, 2.64, 16.27, 2.8, '#ff953e', 0.76)
+      rod(q, gilt, [x - 0.8 * side, 4.26, 16.47], [x - 0.8 * side, 3.54, 16.47], 0.011)
+      paperStar(q, x - 0.8 * side, 3.54, 16.47, 0.116)
+    }
+  }
   box(q, wood, 0, 8.91, -2.4, 16, 1.22, 0.96)
   for (let i = -3; i <= 3; i++) {
     ball(q, red, i * 2.19, 8.71, -1.84, 1.52, 0.88, 0.33)

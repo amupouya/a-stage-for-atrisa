@@ -1,5 +1,6 @@
+import { paperStar, displayOffset } from './paper.js'
 import { keepsake } from './finale.js'
-import { T, pi, s, c, group, place, ball, box, rod, star, glow, pool, lamp, snow } from './craft.js'
+import { T, pi, s, c, ease, group, place, ball, box, rod, star, glow, pool, lamp, snow } from './craft.js'
 import { street, sky, bend } from './seoul.js'
 import { interior, auditorium } from './rooms.js'
 import { atrisa, kitten } from './cast.js'
@@ -35,7 +36,7 @@ export function createWorld(world) {
       }
   for (let i = 0; i < 3; i++) {
     let m = group(outside.g, ...stops[i].p.toArray())
-    star(m, 0, 0, 0, 0.266)
+    paperStar(m, 0, 0, 0, 0.266)
     glow(m, 0, 0, 0.12, 1.52, '#ffad38', 0.94)
     for (let j = 0; j < 7; j++) ball(m, '!#fffabb', 0.32 * s(j), 0.34 * c(j), 0.14 * s(j * 3), 0.015)
     stars.push(m)
@@ -45,13 +46,31 @@ export function createWorld(world) {
   box(letter, '#fff0c8', 0, 0, 0, 0.573, 0.346, 0.04, 0.019)
   for (let i of [-1, 1]) rod(letter, '#bd8e59', [i * 0.28, 0.165, 0.025], [0, -0.031, 0.025], 0.006)
   ball(letter, '#b11129', 0, -0.03, 0.035, 0.067, 0.067, 0.021)
+  star(letter, 0, -0.03, 0.058, 0.044)
   glow(letter, 0, 0, 0, 1.35)
+  const wish = group(outside.g)
+  wish.visible = false
+  paperStar(wish, 0, 0, 0, 0.165)
+  glow(wish, 0, 0, 0, 1.28, '#ffb346', 0.66)
+  function animateWish(found, time) {
+    wish.visible = !!found
+    if (!found) return
+    const u = ease((time - 0.18) / 1.58)
+    const side = found.side
+    wish.position.copy(found.display)
+    wish.position.x -= side * (0.59 - 0.4 * u)
+    wish.position.z += side * 0.31 * (1 - u)
+    wish.position.y += (-0.57 + 1.074 * u) * displayOffset.scale
+    wish.rotation.set(0, (-side * pi) / 2 + pi * 2 * u, 0.31 * s(u * pi))
+    wish.scale.setScalar((0.82 + s(pi * u) * 0.45) * (1 - ease((u - 0.9) / 0.1)))
+  }
   const marker = group(world)
-  star(marker, 0, 0, 0, 0.149)
+  paperStar(marker, 0, 0, 0, 0.149)
   glow(marker, 0, 0, 0, 0.9)
   hero.position.set(0, 0, 18)
   hero.rotation.y = pi
-  cat.position.set(1, 0, 16.3)
+  cat.position.set(1.63, 0, 16.35)
+  cat.rotation.y = -0.52
 
   function showArea(name) {
     for (let [n, a] of Object.entries(areas)) a.g.visible = n === name
@@ -76,8 +95,13 @@ export function createWorld(world) {
       hall.chandeliers.visible = true
       hall.stageLight.intensity = 0
       hall.ray.visible = true
+      hall.seatLight.position.set(0, 2.52, 0.53)
       hall.seatLight.intensity = 8
-      hall.curtains.forEach((v, i) => (v.position.x = (i ? 1 : -1) * 4.51))
+      hall.curtains.forEach((v, i) => {
+        v.position.x = (i ? 1 : -1) * 4.51
+        v.scale.x = 1
+      })
+      hall.ray.material.opacity = 0.123
     }
   }
 
@@ -119,11 +143,14 @@ export function createWorld(world) {
     stageCat,
     hem,
     keyLight,
+    rim,
+    warm,
     marker,
     letter,
     feet,
     stars,
     showArea,
     animateWeather,
+    animateWish,
   }
 }

@@ -1,3 +1,4 @@
+import { displayOffset } from '../world/paper.js'
 import { vec } from '../world/craft.js'
 import { bend } from '../world/seoul.js'
 const stops = [
@@ -25,6 +26,14 @@ const stops = [
 ].map(([name, side, z, text], i) => ({
   name,
   text,
+  display:
+    i < 3
+      ? vec(
+          bend(z) + side * (5.45 - displayOffset.z),
+          displayOffset.y + 0.56 * displayOffset.scale,
+          z + side * displayOffset.x,
+        )
+      : null,
   p: vec(bend(z) + side * (i < 3 ? 3.29 : 3.64), 0, z + (i < 3 ? -side * 1.65 : i === 5 ? 1.89 : 0)),
   side,
 }))

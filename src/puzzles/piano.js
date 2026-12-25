@@ -1,11 +1,7 @@
+import { phrases } from '../motif.js'
 import { $, wait, panel } from '../ui/dom.js'
 import { score, fx, key } from '../music.js'
 export function createPiano(change) {
-  const phrases = [
-    [0, 2, 4],
-    [0, 2, 4, 5, 4],
-    [5, 4, 2, 1, 2, 0],
-  ]
   let phrase = 0,
     input = 0,
     playing = false,
@@ -73,8 +69,7 @@ export function createPiano(change) {
       return
     }
     change('box')
-    score('cafe')
-    fx('star')
+    fx('box')
   }
 
   return {

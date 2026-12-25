@@ -1,7 +1,9 @@
+import { phrases, pitches } from './motif.js'
 // An eight-bar score, arranged live for bells, felt piano and bowed strings.
 let ctx,
   master,
   music,
+  melody,
   air,
   noise,
   beat = 0,
@@ -96,32 +98,40 @@ function hiss(duration, vol, freq, pan = 0, delay = 0) {
   n.start(t)
   n.stop(t + duration)
 }
+// A missing arrangement is a rest. Keep the effects bus open for the
+// floorboards, paper, cat and hand-played notes.
+const arrangements = {
+  title: { step: 0.51, level: 0.74 },
+  street: { step: 0.48, level: 0.78 },
+  cafe: { step: 0.56, level: 0.72 },
+  gallery: { step: 0.62, level: 0.56 },
+  globe: { step: 0.73, level: 0.5 },
+}
 function schedule() {
-  if (ctx.state !== 'running') return
+  const part = arrangements[scene]
+  if (!enabled || ctx.state !== 'running' || !part) return
   if (next < ctx.currentTime) next = ctx.currentTime + 0.03
-  while (next < ctx.currentTime + 0.42) {
-    let b = beat % 8,
+  while (next < ctx.currentTime + 0.36) {
+    const b = beat % 8,
       j = Math.floor(beat / 8) % 8,
-      ch = progression[j],
-      wide = scene === 'final',
-      step = wide ? 0.32 : scene === 'cafe' ? 0.36 : 0.41
-    let time = next
-    if (scene !== 'puzzle') {
-      note(ch[[0, 1, 2, 3, 1, 3, 2, 1][b]], 0.083, 2.79, time)
-      let m = tune[Math.floor(beat / 2) % 32]
-      if (!(b % 2) && m) {
-        note(m, 0.081, 2.99, time, 'piano')
-        if (scene !== 'theatre') note(m + 12, 0.027, 2.3, time + 0.034, 'bell')
+      ch = progression[j]
+    const sparse = scene === 'gallery' || scene === 'globe'
+    const rest = j % 4 === 3 && b >= 4
+    if (!rest) {
+      if ((!sparse && b !== 3 && b !== 7) || b === 0 || b === 4)
+        note(ch[[0, 1, 2, 3, 1, 3, 2, 1][b]], 0.071, 2.95, next)
+      const m = tune[Math.floor(beat / 2) % 32]
+      if (m && !(b % 2) && (!sparse || b === 2 || b === 6)) {
+        note(m, 0.065, 3.8, next, scene === 'gallery' ? 'bell' : 'piano')
+        if (scene === 'street' && b === 0) note(m + 12, 0.017, 2.5, next + 0.065, 'bell')
       }
-      if (b === 0) {
-        for (let k of [0, 2, 3]) note(ch[k] - (k ? 0 : 12), wide ? 0.059 : 0.026, step * 11, time, 'strings')
-        if (wide) note(ch[1] + 12, 0.047, step * 10, time, 'strings')
-        if (scene === 'cafe') hiss(1.7, 0.038, 1700, -0.7)
+      if (!b && !sparse) {
+        for (const k of [0, 2]) note(ch[k] - (k ? 0 : 12), 0.023, part.step * 10, next, 'strings')
+        if (scene === 'cafe' && j % 2 === 0) hiss(1.7, 0.034, 1700, -0.7)
       }
-      if (wide && b % 2) note(ch[3 - (b % 3)] + 24, 0.029, 1.72, time, 'bell')
     }
     beat++
-    next += step
+    next += part.step
   }
 }
 export function audio(on) {
@@ -130,6 +140,8 @@ export function audio(on) {
     master = ctx.createGain()
     master.gain.value = 0
     master.connect(ctx.destination)
+    melody = ctx.createGain()
+    melody.connect(master)
     music = ctx.createGain()
     music.connect(master)
     let echo = ctx.createDelay(),
@@ -149,12 +161,16 @@ export function audio(on) {
     wind.loop = true
     low.frequency.value = 335
     air = ctx.createGain()
-    air.gain.value = 0.076
+    air.gain.value = 0.046
     wind.connect(low)
     low.connect(air)
     air.connect(master)
     wind.start()
     setInterval(schedule, 90)
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) ctx.suspend()
+      else if (enabled) ctx.resume()
+    })
   }
   enabled = on
   ctx.resume()
@@ -164,21 +180,71 @@ export function audio(on) {
 export function score(name) {
   scene = name
   if (!ctx) return
-  air.gain.setTargetAtTime(name === 'street' ? 0.128 : name === 'cafe' ? 0.044 : 0.012, ctx.currentTime, 0.55)
-  music.gain.setTargetAtTime(name === 'puzzle' ? 0.03 : name === 'theatre' ? 0.37 : 1, ctx.currentTime, 0.34)
-  if (name === 'final') beat = 0
+  // Release unsounded notes when a player turns a page early.
+  melody.gain.setTargetAtTime(0, ctx.currentTime, 0.12)
+  melody = ctx.createGain()
+  melody.connect(master)
+  const airLevel = { intro: 0.11, street: 0.125, cafe: 0.04, gallery: 0.019, theatre: 0.008 }[name] ?? 0
+  air.gain.setTargetAtTime(airLevel, ctx.currentTime, 0.38)
+  const part = arrangements[name]
+  music.gain.setTargetAtTime(part?.level ?? 0, ctx.currentTime, part ? 0.36 : 0.17)
+  beat = 0
+  next = ctx.currentTime + (name === 'globe' ? 3.4 : 0.64)
+}
+function phrase(index, delay, volume, pace, type = 'piano', transpose = 0, pan = 0) {
+  const out = channel(melody, pan)
+  phrases[index].forEach((key, i) => {
+    const last = i === phrases[index].length - 1
+    note(
+      pitches[key] + transpose,
+      volume * (last ? 0.83 : 1),
+      last ? 4.7 : 3.26,
+      ctx.currentTime + delay + i * pace,
+      type,
+      out,
+    )
+  })
 }
 export function key(i) {
-  if (ctx) note([60, 62, 64, 65, 67, 69, 71][i], 0.31, 2.48, ctx.currentTime, 'piano', master)
+  if (ctx && enabled) note(pitches[i], 0.31, 2.48, ctx.currentTime, 'piano', master)
 }
 export function fx(name, pan = 0) {
   if (!ctx || !enabled) return
   let t = ctx.currentTime
   if (name === 'step') hiss(0.25, 0.143, scene === 'street' ? 2300 : 355, pan)
-  if (name === 'curtain') hiss(4, 0.3, 482)
-  if (name === 'applause')
-    for (let i = 0; i < 155; i++)
-      hiss(0.13, 0.027 + Math.random() * 0.09, 780 + Math.random() * 1800, Math.random() * 2 - 1, i * 0.027)
+  if (name === 'curtain') {
+    for (const side of [-1, 1]) hiss(4.32, 0.16, 442, side * 0.68, 0.18)
+    hiss(1.65, 0.058, 1800, 0, 1.98)
+  }
+  if (name === 'applause') {
+    // A few staggered handclaps in the balconies, falling away before the letter.
+    for (let i = 0; i < 34; i++) {
+      const v = Math.sin((Math.PI * (i + 1)) / 35)
+      hiss(
+        0.13 + Math.random() * 0.06,
+        0.043 * v,
+        850 + Math.random() * 1080,
+        Math.random() * 1.7 - 0.85,
+        i * 0.058 + Math.random() * 0.038,
+      )
+    }
+  }
+  if (name === 'paper') {
+    hiss(0.33, 0.072, 3660, pan)
+    hiss(0.48, 0.061, 1450, pan, 0.13)
+  }
+  if (name === 'bell') {
+    note(95, 0.037, 1.56, t, 'bell', channel(master, pan))
+    note(88, 0.025, 1.3, t + 0.116, 'bell', channel(master, pan))
+  }
+  if (name === 'distant') phrase(0, 0.52, 0.115, 0.68, 'piano', 0, -0.47)
+  if (name === 'box') phrase(1, 0.87, 0.071, 0.43, 'bell', 12, 0.28)
+  if (name === 'memory') phrase(0, 0.21, 0.091, 0.87)
+  if (name === 'resolve') phrase(2, 0.18, 0.081, 0.71)
+  if (name === 'rise' || name === 'glass') {
+    for (const pitch of [36, 48, 55, 64]) note(pitch, 0.036, 6.3, t, 'strings', melody)
+    phrase(1, 0.41, 0.064, 0.69, name === 'rise' ? 'piano' : 'bell', name === 'rise' ? 0 : 12)
+  }
   if (name === 'cat') {
     let o = ctx.createOscillator(),
       v = ctx.createGain()
@@ -195,10 +261,12 @@ export function fx(name, pan = 0) {
     o.stop(t + 0.62)
   }
   let notes = {
-    star: [74, 78, 81, 86, 90],
+    lock0: [72],
+    lock1: [76],
+    lock2: [79],
+    star: [72, 76, 79],
     door: [88, 81],
     shake: [86, 90, 93, 98, 93, 90],
-    glint: [86, 93],
   }[name]
   notes?.forEach((m, i) => note(m, 0.085, 2.2, t + 0.112 * i, 'bell', master))
 }

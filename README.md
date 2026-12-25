@@ -13,6 +13,8 @@ Start with `index.html` and `src/main.js`. The app uses WebGL 2 and starts audio
 | --- | --- |
 | `src/game.js` | Renderer, viewport, audio controls and animation clock |
 | `src/game/` | Story progression, camera, controls, movement and theatre performance |
+| `src/game/direction.js` | Opening and finale timings shared by the camera, actors and sound cues |
+| `src/motif.js` | Piano phrases heard in the street, café, theatre and snow globe |
 | `src/puzzles/` | Shop clues, piano and gallery spotlights |
 | `src/world/` | Three.js models, materials, weather, rooms and stage miniature |
 | `src/ui/` | Title animation, lighting and dialogue |
@@ -36,13 +38,17 @@ Run `npm ci` once for the development tools. Keep the local server running for t
 | Command | Purpose |
 | --- | --- |
 | `npm test` | Walk through all four acts, replay and revisit with an accelerated simulation clock |
-| `npm run art` | Render 32 fixed camera views and report draw calls and triangles |
+| `MOBILE=1 npm test` | Repeat the story at 390 × 844 with touch actions, including the puzzles, letter and globe |
+| `npm run sound` | Render stereo audio in Chrome and check panning, rests, peaks and mute |
+| `npm run art` | Render 41 fixed camera views and report draw calls and triangles |
 | `npm run touch` | Check movement and interaction with touch emulation and keyboard input |
 | `npm run build` | Regenerate the standalone offline file `A Stage for Atrisa.html` |
 | `npm run menu` | Check the local and offline menus, portrait layout and reduced motion after building |
 | `npm run format` | Format project code with Prettier |
 
-The art check writes screenshots to `/tmp/atrisa-art/review`. Use `MOBILE=1 npm run art -- /tmp/phone street cafe gallery hall globe` for selected views at 390 × 844. Use `face portrait profile hair stride run kitten paws tail` for the character studies. Omit the view names to capture all of them. The review camera uses the game’s models, animation and lighting with the HUD hidden. Draw counts measure scene complexity. Use a physical phone for frame timing.
+The walkthrough uses scripted walking and advances the game clock between shots. It checks both manual and automatic page turns. Set `OUT` to choose where to save screenshots. The separate touch check runs the real animation loop and drives the joystick through the first shop.
+
+The art check writes screenshots to `/tmp/atrisa-art/review`. Use `MOBILE=1 npm run art -- /tmp/phone street cafe gallery hall globe` for selected views at 390 × 844. Use `face portrait profile hair stride run kitten paws tail` for the character studies. Use `invitation wish0 wish1 wish2 reaction curtains delivery bow salute letter globe` to review the story shots. Omit the view names to capture all of them. The review camera uses the game’s models, animation and lighting with the HUD hidden. Draw counts measure scene complexity. Use a physical phone for frame timing.
 
 The offline file and preview image are generated locally and excluded from Git. Make edits to the source files and rebuild the offline copy when needed.
 

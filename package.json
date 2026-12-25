@@ -5,6 +5,7 @@
   "scripts": {
     "start": "node server.mjs",
     "test": "node tests/play.mjs",
+    "sound": "node tests/sound.mjs",
     "build": "node build.mjs",
     "art": "node tests/art.mjs",
     "touch": "node tests/touch.mjs",

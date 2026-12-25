@@ -1,5 +1,22 @@
 import { filigree } from './scenery.js'
-import { T, pi, s, c, rand, mesh, group, ball, box, cyl, star, glow, sign, snow, batch } from './craft.js'
+import {
+  T,
+  pi,
+  s,
+  c,
+  rand,
+  mesh,
+  group,
+  ball,
+  box,
+  rod,
+  cyl,
+  star,
+  glow,
+  sign,
+  snow,
+  batch,
+} from './craft.js'
 import { bend } from './seoul.js'
 // The audience sees the full street at about one tenth scale. Keep the same
 // silhouettes and painted surfaces, with fewer subdivisions on the tiny props.
@@ -70,24 +87,30 @@ export function keepsake(parent, street) {
     figures.push(batch(m))
   }
   let plaque = sign(g, 'For Atrisa — Christmas 2026', 0, 0.271, 3.556, 3.13, 0.37, '#ffcb78', '#592333')
+  plaque.material.transparent = true
   const glass = mesh(
     g,
     new T.SphereGeometry(3.66, 72, 48, 0, pi * 2, 0, pi * 0.638),
     new T.ShaderMaterial({
+      uniforms: { sweep: { value: 0 } },
       transparent: true,
       depthWrite: false,
       blending: T.AdditiveBlending,
       side: T.DoubleSide,
       vertexShader:
-        'varying vec3 N,V;void main(){vec4 v=modelViewMatrix*vec4(position,1.);N=normalMatrix*normal;V=-v.xyz;gl_Position=projectionMatrix*v;}',
-      fragmentShader: `varying vec3 N,V;void main(){
+        'varying float height;varying vec3 N,V;void main(){height=normal.y;vec4 v=modelViewMatrix*vec4(position,1.);N=normalMatrix*normal;V=-v.xyz;gl_Position=projectionMatrix*v;}',
+      fragmentShader: `uniform float sweep;
+ varying float height; varying vec3 N,V;void main(){
+ float edge=mix(-.52,1.13,sweep)-height;
+ float reveal=smoothstep(-.052,.035,edge);
+ float frost=1.-smoothstep(.0,.026,abs(edge));
  vec3 n=normalize(N),v=normalize(V);float fres=pow(1.-abs(dot(n,v)),3.6);
  float a=pow(max(0.,dot(n,normalize(vec3(-.57,.67,.43)))),100.);
  float b=pow(max(0.,dot(n,normalize(vec3(.8,.32,.49)))),200.);
  vec3 reflection=reflect(-v,n);
  float panel=pow(max(0.,dot(reflection,normalize(vec3(-.84,.49,-.41)))),39.);
  float glint=pow(max(0.,dot(reflection,normalize(vec3(.83,.4,-.54)))),79.);
- gl_FragColor=vec4(.69,.85,1.,.012+.52*fres+.52*a+.31*b+.29*panel+.42*glint);}`,
+ gl_FragColor=vec4(vec3(.69,.85,1.)+frost*vec3(.31,.1,0.),reveal*(.012+.52*fres+.52*a+.31*b+.29*panel+.42*glint)+.21*frost);}`,
     }),
     0,
     1.96,
@@ -114,8 +137,11 @@ export function keepsake(parent, street) {
   indoor.position.z = -4
   let envelope = group(parent, -0.23, 1.22, -2.24)
   box(envelope, '#fff0bd', 0, 0, 0, 0.56, 0.035, 0.329)
+  for (const side of [-1, 1]) rod(envelope, '#be8741', [side * 0.276, 0.02, -0.16], [0, 0.02, 0.035], 0.005)
   cyl(envelope, '#a7102e', 0, 0.033, 0, 0.063, 0.021)
-  glow(envelope, 0, 0.07, 0, 0.92, '#ffda88')
+  const seal = star(envelope, 0, 0.045, 0, 0.041)
+  seal.rotation.x = -pi / 2
+  glow(envelope, 0, 0.07, 0, 0.7, '#ffda88', 0.26)
   return {
     g,
     turn,
@@ -124,6 +150,10 @@ export function keepsake(parent, street) {
     plaque,
     envelope,
     flakes,
+    snowfall(amount) {
+      falling.count = Math.floor(amount * stars.length)
+      indoor.geometry.setDrawRange(0, Math.floor(amount * 1500))
+    },
     tick(dt, t, shake) {
       figures.forEach((f, i) => {
         let z = 18 * s(t * 0.2 + i * 2) - 4

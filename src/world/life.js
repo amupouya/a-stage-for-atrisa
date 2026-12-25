@@ -98,7 +98,7 @@ export function streetLife(p, bend) {
     ball(shadow, ink, 0, 0.762, 0, 0.155, 0.193, 0.003, 9)
     ball(shadow, ink, -0.113, 0.847, 0, 0.107, 0.099, 0.003, 8)
     ball(shadow, ink, 0, 0.231, 0, 0.311, 0.45, 0.004, 9)
-    const ornament = group(local, -1.92, 2.45, 0.924)
+    const ornament = group(local, -3.225, 2.45, 0.924)
     cyl(ornament, '#c8893a', 0, -0.13, 0, 0.012, 0.26, 0.012, 5)
     ball(ornament, index % 2 ? '#b82333' : '#e39832', 0, -0.333, 0, 0.126, 0.153, 0.126)
     cyl(ornament, '#eeb75a', 0, -0.232, 0, 0.054, 0.096)
