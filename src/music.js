@@ -101,6 +101,11 @@ function hiss(duration, vol, freq, pan = 0, delay = 0) {
 // A missing arrangement is a rest. Keep the effects bus open for the
 // floorboards, paper, cat and hand-played notes.
 const arrangements = {
+  books: { step: 0.69, level: 0.48 },
+  photos: { step: 0.82, level: 0.31 },
+  hours: { step: 0.36, level: 0.65 },
+  float: { step: 0.84, level: 0.38 },
+  birthday: { step: 0.61, level: 0.48 },
   title: { step: 0.51, level: 0.74 },
   street: { step: 0.48, level: 0.78 },
   cafe: { step: 0.56, level: 0.72 },
@@ -115,7 +120,8 @@ function schedule() {
     const b = beat % 8,
       j = Math.floor(beat / 8) % 8,
       ch = progression[j]
-    const sparse = scene === 'gallery' || scene === 'globe'
+    if (scene === 'birthday' && b % 2 === 0) note(ch[b / 2] + 24, 0.056, 3.8, next, 'bell')
+    const sparse = scene === 'birthday' || scene === 'float' || scene === 'gallery' || scene === 'globe'
     const rest = j % 4 === 3 && b >= 4
     if (!rest) {
       if ((!sparse && b !== 3 && b !== 7) || b === 0 || b === 4)
@@ -237,6 +243,8 @@ export function fx(name, pan = 0) {
     note(95, 0.037, 1.56, t, 'bell', channel(master, pan))
     note(88, 0.025, 1.3, t + 0.116, 'bell', channel(master, pan))
   }
+  if (name === 'flutter')
+    [76, 83, 81].forEach((n, i) => note(n, 0.043, 2.9, ctx.currentTime + i * 0.31, 'bell'))
   if (name === 'distant') phrase(0, 0.52, 0.115, 0.68, 'piano', 0, -0.47)
   if (name === 'box') phrase(1, 0.87, 0.071, 0.43, 'bell', 12, 0.28)
   if (name === 'memory') phrase(0, 0.21, 0.091, 0.87)

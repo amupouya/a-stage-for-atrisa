@@ -1,3 +1,4 @@
+import { kitten } from './kitten.js'
 import { filigree } from './scenery.js'
 import {
   T,
@@ -78,6 +79,9 @@ export function keepsake(parent, street) {
   glow(tower, 0, 3.25, 0, 0.4)
   batch(base)
   batch(tower)
+  const winterCat = kitten(turn)
+  winterCat.scale.setScalar(0.45)
+  winterCat.position.set(-0.27, 0.048, 2.68)
   let figures = []
   for (let i = 0; i < 5; i++) {
     let m = group(city)
@@ -155,6 +159,7 @@ export function keepsake(parent, street) {
       indoor.geometry.setDrawRange(0, Math.floor(amount * 1500))
     },
     tick(dt, t, shake) {
+      winterCat.tick(t, 0)
       figures.forEach((f, i) => {
         let z = 18 * s(t * 0.2 + i * 2) - 4
         f.position.set(bend(z) + (i % 2 ? 1 : -1) * 1.24, 0.32 + Math.abs(s(t * 5 + i)) * 0.11, z)

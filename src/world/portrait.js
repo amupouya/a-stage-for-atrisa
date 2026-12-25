@@ -158,7 +158,7 @@ function eyeMap(side) {
     const x = 171
     oval(a, '#252036', x, 117, 95, 101)
     const iris = a.createLinearGradient(0, 50, 0, 218)
-    ;['#1f1b3d', '#30375d', '#247093', '#52cbd1', '#dbf9db'].forEach((col, i) =>
+    ;['#1b1225', '#392031', '#633d36', '#b07550', '#f6d69d'].forEach((col, i) =>
       iris.addColorStop(i / 4, col),
     )
     oval(a, iris, x, 115, 85, 96)
@@ -228,7 +228,15 @@ export function portrait(head) {
     pos.setXYZ(i, x, y, offset + d * c(a) + (c(a) > 0 ? features(x, y) : 0))
   }
   geo.computeVertexNormals()
-  mesh(head, geo, porcelain(), 0, 0, 0)
+  const face = mesh(head, geo, porcelain(), 0, 0, 0)
+  const smile = pos.clone()
+  for (let i = 0; i < pos.count; i++) {
+    let x = pos.getX(i),
+      y = pos.getY(i)
+    if (pos.getZ(i) > 0.1) smile.setY(i, y + 0.016 * gaussian((Math.abs(x) - 0.051) * 37, (y + 0.15) * 23))
+  }
+  geo.morphAttributes.position = [smile]
+  face.updateMorphTargets()
   const eyes = []
   for (const side of [-1, 1]) {
     const eyeMaterial = new T.MeshBasicMaterial({
@@ -246,8 +254,8 @@ export function portrait(head) {
     for (let i = 0; i < p.count; i++) {
       const u = uv.getX(i) - 0.5,
         v = uv.getY(i) - 0.5
-      const x = side * u * 0.17,
-        y = v * 0.111
+      const x = side * u * 0.155,
+        y = v * 0.098
       p.setXYZ(i, x, y, surface(x + side * 0.099, y - 0.019) + 0.004 + 0.005 * gaussian(u * 2.7, v * 2.1))
     }
     mesh(eye, geo, eyeMaterial, 0, 0, 0)
@@ -255,8 +263,10 @@ export function portrait(head) {
     ball(head, '#efaa56', side * 0.238, -0.121, 0.044, 0.014, 0.019, 0.014)
     ball(head, '#fff0ce', side * 0.238, -0.147, 0.044, 0.016, 0.02, 0.016)
   }
-  return (t, walk) => {
+  return (t, walk, look = 0) => {
+    face.morphTargetInfluences[0] = look === 1 ? 1 : 0.21 + 0.16 * s(0.89 * t)
     const blink = Math.max(0, 1 - Math.abs((t % 4.17) - 0.15) / 0.126, 1 - Math.abs((t % 7.5) - 3.68) / 0.104)
-    for (const eye of eyes) eye.scale.y = (1 - 0.94 * blink) * (1 - 0.05 * walk + 0.035 * s(t * 1.7))
+    for (const eye of eyes)
+      eye.scale.y = (look === 2 ? 0.1 : 1) * (1 - 0.94 * blink) * (1 - 0.05 * walk + 0.035 * s(t * 1.7))
   }
 }

@@ -73,14 +73,15 @@ export function bindControls({
   $('world').onpointerdown = (e) => {
     if (!['walk', 'globe'].includes(getMode())) return
     $('world').setPointerCapture(e.pointerId)
-    drag = { x: e.clientX, y: e.clientY, last: e.clientX }
+    drag = { x: e.clientX, y: e.clientY, lastY: e.clientY, last: e.clientX }
   }
   $('world').onpointermove = (e) => {
     if (!drag) return
     let dx = e.clientX - drag.last
     drag.last = e.clientX
     if (getMode() === 'globe') {
-      rotateGlobe(dx)
+      rotateGlobe(dx, e.clientY - drag.lastY)
+      drag.lastY = e.clientY
     }
     if (getMode() === 'walk') rotateView(dx)
   }

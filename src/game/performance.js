@@ -1,3 +1,4 @@
+import { wings } from '../memories/reader.js'
 import { s, pi, ease, vec } from '../world/craft.js'
 import { show } from './direction.js'
 import { fx, score } from '../music.js'
@@ -74,6 +75,7 @@ export function createPerformance(
               (j * 1.27 + (l === '— Pouya' ? 0.75 : 0.22)) +
               's">' +
               l +
+              (l === '— Pouya' ? '<span class="signatureWing">' + wings() + '</span>' : '') +
               '</p>',
           )
           .join('') +
@@ -108,6 +110,7 @@ export function createPerformance(
       hall.seatLight.intensity = 3.1
     } else hall.seatLight.position.set(0, 2.52, 0.53)
     const cue = (mark) => previous < mark && u >= mark
+    if (cue(show.reaction + 0.44)) fx('flutter', -0.22)
     if (cue(show.curtain)) fx('curtain')
     if (cue(8.15)) fx('rise')
     if (cue(13.45)) fx('bell', -0.68)

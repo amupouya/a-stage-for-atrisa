@@ -1,3 +1,4 @@
+import { memoryRoom } from '../memories/rooms.js'
 import { paperStar, displayOffset } from './paper.js'
 import { keepsake } from './finale.js'
 import { T, pi, s, c, ease, group, place, ball, box, rod, star, glow, pool, lamp, snow } from './craft.js'
@@ -26,7 +27,23 @@ export function createWorld(world) {
   let warm = lamp(world, 0, 2, 0, '#ffb05d', 3.3, 5)
   hero.add(warm)
   warm.position.set(-1.6, 2.1, 1.12)
-  const flakes = snow(outside.g, 3600, 24, 16, 44, 0.052)
+  const flakes = snow(outside.g, 2450, 24, 16, 44, 0.046)
+  const foreground = snow(outside.g, 285, 13, 9, 16, 0.077)
+  const powder = group(hero)
+  for (let i = 0; i < 36; i++)
+    ball(
+      powder,
+      '#fffafa',
+      Math.sin(i * 17) * 0.22,
+      1.994 - 0.079 * Math.abs(Math.sin(i * 17)),
+      0.093 * Math.cos(i * 3),
+      0.005 + 0.002 * (i % 3),
+      0.003,
+      0.008,
+      6,
+    )
+  const dust = []
+  for (let j = 0; j < 16; j++) dust.push(ball(outside.g, '#f1f3ff', 0, 0, 0, 0.011, 0.014, 0.011, 5))
   for (let i = 0; i < 28; i++) feet.push(pool(outside.g, 0, 0.024, 0, 0.143, 0.314, '#494477', 0))
   for (let a of [cafe, outside])
     for (let pos of a.steam)
@@ -73,6 +90,7 @@ export function createWorld(world) {
   cat.rotation.y = -0.52
 
   function showArea(name) {
+    areas[name] ??= memoryRoom(world, name)
     for (let [n, a] of Object.entries(areas)) a.g.visible = n === name
     skyline.visible = name === 'street'
     world.fog = skyline.visible ? streetFog : null
@@ -106,7 +124,21 @@ export function createWorld(world) {
   }
 
   function animateWeather(dt, t, area) {
+    powder.visible = area === 'street'
     if (area === 'street') {
+      foreground.position.z = hero.position.z - 1
+      foreground.tick(dt, t * 0.71, 1.4)
+      for (let j = 0; j < dust.length; j++) {
+        const u = (t * 2.7 + j * 0.14) % 1,
+          step = feet.find((f) => f.material.opacity > 0.535)
+        dust[j].visible = !!step
+        if (step)
+          dust[j].position.set(
+            step.position.x + 0.15 * u * s(j),
+            0.02 + 0.089 * s(u * pi),
+            step.position.z + 0.165 * u * c(j),
+          )
+      }
       outside.life.tick(t, hero.position.z)
       const storefront = Math.abs(hero.position.x - bend(hero.position.z))
       warm.intensity = 2.9 + storefront * 0.92 + 0.31 * c(hero.position.z * 0.785)
@@ -133,6 +165,7 @@ export function createWorld(world) {
     }
   }
   return {
+    areas,
     outside,
     cafe,
     gallery,

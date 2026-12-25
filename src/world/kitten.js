@@ -268,14 +268,18 @@ export function kitten(p) {
   g.mouth = (point) => head.localToWorld(point.set(0, -0.058, 0.163))
   g.tick = (t, walk, bow = 0) => {
     const age = t - greeting
+    const idle = (1 - walk) * (1 - bow) * ease((age - 3) / 2)
+    const groom = idle * Math.max(0, c(t * 0.42)) ** 12
+    const stretch = idle * Math.max(0, -c(t * 0.42)) ** 10
     const curious = ease(age / 0.32) * (1 - ease((age - 0.91) / 0.67)) * (1 - walk)
     const blink = ease((age - 1.08) / 0.23) * (1 - ease((age - 1.4) / 0.27))
     const wave = curious * (0.78 + 0.22 * c(13 * age))
     body.position.y = 0.018 * Math.abs(s(t * 10)) * walk + 0.005 * s(t * 3) - 0.079 * bow
-    body.rotation.x = bow * 0.37 + 0.026 * s(t * 10) * walk
+    body.rotation.x = 0.27 * stretch + bow * 0.37 + 0.026 * s(t * 10) * walk
     head.rotation.z = s(t * 1.79) * 0.092 - curious * 0.34
     head.rotation.y = c(t * 1.05) * (0.34 - 0.18 * walk)
-    head.rotation.x = bow * 0.56 - 0.092 - curious * 0.31 + 0.059 * s(t * 2.15)
+    head.rotation.x =
+      groom * (0.53 + 0.15 * s(10 * t)) + bow * 0.56 - 0.092 - curious * 0.31 + 0.059 * s(t * 2.15)
     animateFace(t, Math.max(bow, blink))
     tail(t, walk)
     for (const { hip, heel, paw, offset, back } of legs) {
@@ -285,7 +289,8 @@ export function kitten(p) {
       hip.rotation.x = 0.49 * f + (back ? -0.21 : 0.12) * lift + 0.28 * bow
       heel.rotation.x = (back ? 0.48 : -0.54) * lift - 0.29 * bow
       hip.position.y = 0.296 + 0.029 * lift - 0.022 * f * f - (back ? 0.025 : 0.087) * bow
-      const salute = hip.position.x < 0 && !back ? wave : 0
+      const salute = hip.position.x < 0 && !back ? wave + groom * 0.94 : 0
+      hip.rotation.x -= back ? 0 : 0.67 * stretch
       hip.rotation.x -= salute * 1.27
       heel.rotation.x += salute * 0.62
       paw.rotation.x = -hip.rotation.x - heel.rotation.x + salute * 0.74

@@ -11,7 +11,10 @@
     "touch": "node tests/touch.mjs",
     "dev": "node server.mjs",
     "format": "prettier --write src tests styles index.html server.mjs build.mjs",
-    "menu": "node tests/look.mjs"
+    "menu": "node tests/look.mjs",
+    "memories": "node tests/memories.mjs",
+    "keepsakes": "node tests/keepsakes.mjs",
+    "timing": "node tests/timing.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.25.9",

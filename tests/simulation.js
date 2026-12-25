@@ -8,6 +8,17 @@ window.game = {
     return story.mode
   },
   advance: update,
+  visit(side, z) {
+    for (const [x, d] of [
+      [bend(story.position.z), story.position.z],
+      [bend(z), z],
+      [bend(z) + side * 3, z],
+    ]) {
+      story.walkTo(story.position.set(x, 0, d))
+      update(6)
+    }
+    update(0.1)
+  },
   paint() {
     update(0.01)
     draw()

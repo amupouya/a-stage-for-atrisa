@@ -95,8 +95,8 @@ export function createMovement({ held, stick, feet, closest, gap, objectives }) 
       cat.tick(t, 0)
       return
     }
-    let target = area === 'street' ? a : objectives()[0],
-      lead = guideUntil > t || gap(target) < 5.4
+    let target = cat.destination ?? (area === 'street' ? a : objectives()[0]),
+      lead = !!cat.destination || guideUntil > t || gap(target) < 5.4
     let goal = target.p.clone().sub(p)
     goal.y = 0
     goal.clampLength(0, lead ? 2.45 : 0.79)

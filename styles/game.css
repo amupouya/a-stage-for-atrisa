@@ -798,3 +798,296 @@ body[data-shot] nav:not(:hover):not(:focus-within) {
 nav {
   transition: opacity 0.55s;
 }
+#panel.collection {
+  background: radial-gradient(#382538eb, #090815fb);
+  overflow: auto;
+  touch-action: pan-y;
+}
+.archive {
+  text-align: center;
+  max-width: 96vw;
+  padding: 16px 0;
+  color: #ffe9ce;
+}
+.archive button,
+.tools button,
+#depart,
+#resume {
+  font: 19px SerifArt;
+  color: #ffdea4;
+  background: #21172ee6;
+  border: 1px solid #d5ab6359;
+  padding: 9px 14px;
+  margin: 4px;
+  border-radius: 4px;
+}
+.archive button:hover,
+.tools button:hover {
+  background: #693043;
+}
+.print {
+  position: relative;
+  height: min(56dvh, 106vw);
+  aspect-ratio: 2/3;
+  margin: 18px auto;
+  perspective: 1150px;
+}
+.print img,
+.print #volume,
+.print #volume > * {
+  width: 100%;
+  height: 100%;
+}
+.print img {
+  display: block;
+  box-shadow: 0 12px 40px #0007;
+}
+#volume {
+  transform-style: preserve-3d;
+  transition: transform 0.35s;
+  touch-action: none;
+  cursor: grab;
+}
+#volume > * {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  transform: translateZ(19px);
+}
+#volume article {
+  transform: rotateY(180deg) translateZ(19px);
+  background: #401827;
+  color: #efdcbe;
+  display: grid;
+  align-items: center;
+  font: clamp(16px, 3vh, 24px) / 1.3 SerifArt;
+  padding: 9%;
+  outline: 1px solid #b38b51;
+  outline-offset: -10px;
+}
+#volume aside {
+  width: 38px;
+  writing-mode: vertical-rl;
+  transform: translateX(-19px) rotateY(-90deg);
+  background: #341426;
+  color: #f7ce8c;
+  font: clamp(12px, 2.1vh, 18px) SerifArt;
+  line-height: 38px;
+}
+.inscription,
+.folio,
+.poem {
+  white-space: pre-line;
+}
+.inscription {
+  font: italic 21px/1.26 SerifArt;
+  margin: 12px auto;
+}
+.card.folio {
+  font: 21px/1.43 SerifArt;
+  overflow: auto;
+  touch-action: pan-y;
+  text-align: left;
+  user-select: text;
+}
+.folio > img {
+  width: 100%;
+}
+.wings {
+  display: inline-flex;
+  width: 52px;
+  animation: driftWing 3s ease-in-out infinite alternate;
+}
+.wings img {
+  width: 50%;
+  box-shadow: none;
+  animation: wingbeat 1.6s ease-in-out infinite alternate;
+  transform-origin: left;
+}
+.wings img:first-child {
+  transform-origin: right;
+  scale: -1 1;
+  transform-origin: center;
+}
+.print > .wings {
+  position: absolute;
+  right: -18px;
+  top: -16px;
+}
+@keyframes wingbeat {
+  to {
+    transform: scaleX(0.37);
+  }
+}
+@keyframes driftWing {
+  to {
+    transform: translateY(-7px) rotate(12deg);
+  }
+}
+#road {
+  display: block;
+  width: min(93vw, 97dvh, 720px);
+  margin: 10px auto;
+}
+#left,
+#right {
+  touch-action: none;
+  width: 24vw;
+  max-width: 140px;
+}
+#depart {
+  position: fixed;
+  left: 12px;
+  top: max(15px, env(safe-area-inset-top));
+  z-index: 2;
+  pointer-events: auto;
+}
+.poem {
+  background: #100d21b8;
+  padding: 14px 22px;
+  font: italic 21px/1.18 SerifArt;
+  text-align: center;
+}
+#hold {
+  touch-action: none;
+}
+.tools {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  z-index: 12;
+  background: #110d206b;
+}
+.tools .card button {
+  display: block;
+  width: 90%;
+  margin: 8px auto;
+}
+.tools select {
+  padding: 9px;
+}
+.tools:has(.cameraTools) {
+  background: transparent;
+  align-items: end;
+}
+.cameraTools {
+  border: 1px solid #ffd47c66;
+  background: #150d21dc;
+  padding: 8px;
+  margin-bottom: max(12px, env(safe-area-inset-bottom));
+  max-width: 96vw;
+}
+.cameraTools label {
+  display: inline-flex;
+  font-size: 16px;
+  align-items: center;
+  margin: 3px;
+}
+.cameraTools input {
+  width: min(16vw, 104px);
+  accent-color: #e4b46f;
+}
+.cameraTools input[type='checkbox'] {
+  width: auto;
+}
+.posing :is(#controls, #hud, #depart, nav, #panel, #notice) {
+  visibility: hidden;
+}
+.still * {
+  animation-duration: 0.01s !important;
+  transition: none !important;
+  animation-iteration-count: 1 !important;
+}
+.folio * {
+  touch-action: pan-y;
+}
+.birthday {
+  padding: 40px 8%;
+  font-size: clamp(18px, 3vw, 24px);
+}
+.signatureWing {
+  display: inline-block;
+  animation: crossLetter 5s 3.2s both;
+}
+@keyframes crossLetter {
+  from {
+    transform: translate(-45vw, -20vh);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  90% {
+    filter: none;
+  }
+  to {
+    transform: translate(6px, 0);
+    filter: sepia(1) saturate(3);
+  }
+}
+@media (max-width: 600px) {
+  #action {
+    max-width: 54vw;
+    font-size: 16px;
+    padding: 12px;
+    white-space: normal;
+  }
+  #hud {
+    max-width: 53vw;
+  }
+  #task {
+    font-size: 16px;
+  }
+  .cameraTools button {
+    font-size: 16px;
+    padding: 6px;
+  }
+  .birthday {
+    padding: 26px 19px;
+  }
+}
+.openingArt {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(#0b0c1a55, #140e2155),
+    url(../assets/rooftops.webp) center/cover;
+}
+.openingArt .wings {
+  position: absolute;
+  top: 44%;
+  left: 46%;
+  animation: arrival 2.4s ease-in-out infinite alternate;
+}
+@keyframes arrival {
+  from {
+    transform: translate(-15vw, 3vh) rotate(-13deg);
+  }
+  to {
+    transform: translate(18vw, -5vh) rotate(24deg);
+  }
+}
+.birthday > span:not(.wings) {
+  animation: appear 1.6s both;
+}
+.birthday > span:first-child,
+.birthday > span:nth-last-child(4) {
+  font: 36px Script;
+  line-height: 1.55;
+}
+.bookmark {
+  display: inline-block;
+  padding: 6px 6px 15px;
+  background: #752636;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+}
+.bookmark .wings {
+  filter: sepia(1) saturate(3) brightness(1.5);
+}
+.tools .card,
+.tools .cameraTools {
+  max-height: 92dvh;
+  overflow-y: auto;
+  touch-action: pan-y;
+}

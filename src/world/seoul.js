@@ -1,3 +1,5 @@
+import { utilities, scooter } from './alley.js'
+import { vignette, constellations } from '../memories/details.js'
 import { toyTheatre } from './paper.js'
 import { streetLife } from './life.js'
 import { boughs, roofSurface, brackets, display, merchandise, snowLight } from './shopfronts.js'
@@ -217,6 +219,16 @@ function shop(p, name, x, z, side, index, life) {
       box(g, gold, k * 2.42 + i * 0.31, 2.408 - 0.022 * c(i * 2), 1.019, 0.3, 0.022, 0.013)
     lantern(g, k * 1.36, 2.59, 0.88)
   }
+  utilities(g, index)
+  vignette(g, name)
+  const other = {
+    '자정 이후': 'AFTER MIDNIGHT',
+    '첫 장': 'THE FIRST CHAPTER',
+    오락실: 'ATRISA AFTER HOURS',
+    '공중의 예술': 'FLOAT',
+    선물: 'One last thing...',
+  }[name]
+  if (other) sign(g, other, 0, 2.52, 0.68, 2.9, 0.35, '#201725')
   sign(g, name, 0, 3.02, 0.41, 2.39, 0.69, index % 2 ? '#2a373f' : '#651c34')
   box(g, trim, 2.95, 3.51, 1.01, 0.108, 0.096, 2.2)
   let tag = life.decorate(g, side, index)
@@ -334,7 +346,14 @@ function pavement(p) {
       a.fillRect(rand() * W, rand() * H, 1 + rand() * 1.8, rand() * 2)
     }
   })
-  let m = mesh(p, new T.PlaneGeometry(16, 64), new T.MeshStandardMaterial({ map, roughness: 0.54 }), 0, 0, -8)
+  let m = mesh(
+    p,
+    new T.PlaneGeometry(16, 64),
+    new T.MeshStandardMaterial({ map, roughnessMap: map, roughness: 0.92, bumpMap: map, bumpScale: 0.004 }),
+    0,
+    0,
+    -8,
+  )
   m.rotation.x = -pi / 2
   box(p, snow, 0, -0.17, -10, 150, 0.3, 165)
 }
@@ -400,6 +419,7 @@ export function sky(scene) {
     haze.addColorStop(1, '#779aff00')
     a.fillStyle = haze
     a.fillRect(0, 0, W, H)
+    constellations(a)
     for (let i = 0; i < 3000; i++) {
       a.fillStyle = 'rgba(255,230,189,' + rand() + ')'
       a.fillRect(rand() * W, rand() * 520, 1.35, 1.45)
@@ -427,11 +447,11 @@ export function street(scene) {
   batch(bg)
   const shops = [
     ['책방', '달 카페'],
-    ['꽃집', '서점'],
-    ['찻집', '선물 가게'],
-    ['별빛 카페', '겨울 책방'],
-    ['공방', '그림 화랑'],
-    ['빵집', '달빛 찻집'],
+    ['꽃집', '자정 이후'],
+    ['첫 장', '선물 가게'],
+    ['별빛 카페', '오락실'],
+    ['공중의 예술', '그림 화랑'],
+    ['빵집', '선물'],
   ]
   for (let j = 0; j < 6; j++) {
     let z = 16 - 8 * j
@@ -485,6 +505,7 @@ export function street(scene) {
     batch(bulbs)
     bulbs.visible = false
   }
+  scooter(houses, bend(-12) + 4.23, -12)
   // A covered hotteok cart between the shops.
   let cart = group(houses, bend(4) + 3.27, 0, 4)
   cart.rotation.y = -1.24

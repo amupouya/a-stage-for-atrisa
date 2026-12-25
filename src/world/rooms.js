@@ -1,3 +1,6 @@
+import { ribbon } from '../memories/details.js'
+import { latte } from './porcelain.js'
+import { book } from '../memories/art.js'
 import { paperStar } from './paper.js'
 import { stageSet } from './scenery.js'
 import {
@@ -169,9 +172,20 @@ export function interior(parent, isCafe) {
         cyl(fixed, dark, x, 0.51, z, 0.099, 1)
         cyl(fixed, wood, x, 0.99, z, 0.85, 0.115)
         cyl(fixed, cream, x, 1.08, z, 0.211, 0.034)
-        cyl(fixed, '#fff1df', x, 1.18, z, 0.108, 0.178, 0.14)
-        cyl(fixed, dark, x, 1.273, z, 0.121, 0.011)
-        ring(fixed, cream, x + 0.132, 1.18, z, 0.064, 0.022)
+        latte(fixed, x, z)
+        if (x < 0 && z < 0) book(fixed, 8, x - 0.33, 1.096, z + 0.32, 0.317).rotation.set(-pi / 2, 0.02, 0.4)
+        if (x > 0 && z < 0)
+          sign(
+            fixed,
+            'Atrisa Ghafari',
+            x - 0.26,
+            1.06,
+            z + 0.29,
+            0.35,
+            0.148,
+            '#eed7b3',
+            '#52352d',
+          ).rotation.x = -pi / 2
         coffeeTable(fixed, x, z)
         steam.push(vec(x, 1.32, z))
         for (let i of [-1, 1]) {
@@ -229,6 +243,7 @@ export function interior(parent, isCafe) {
     box(boxLid, dark, 0, -0.084, 0.24, 0.487, 0.012, 0.357)
     cafeDetails(fixed, q, boxLid)
     const ticket = sign(q, 'A1', 0.46, 2.532, 0.272, 0.27, 0.14, '#f4cb82', '#78162d')
+    ribbon(q, 0.568, 2.58, 0.294, 0.13)
     ticket.rotation.set(-0.41, 0.19, -0.09)
     const tune = group(g, 1.02, 2.795, -4.52)
     paperStar(tune, 0, 0, 0, 0.134)
@@ -353,6 +368,7 @@ export function auditorium(parent) {
   }
   for (let z = 1; z <= 11; z += 1.55)
     for (let i = 0; i < 5; i++) for (let j of [-1, 1]) seat(j * (1.97 + i * 1.116), z, false)
+  seat(-1.09, 0.35, false)
   seat(0, 0.35, true)
   // Reverse angle from the apron, behind A1.
   box(q, '#281629', 0, 4.7, 16.9, 19, 10, 0.25)

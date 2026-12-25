@@ -38,6 +38,8 @@ try {
     const { createSpotlights } = await import('./src/puzzles/spotlights.js')
     for (const id of ['postcard', 'title', 'controls', 'hud', 'sound', 'full'])
       document.getElementById(id).hidden = true
+    await (await import('./src/memories/art.js')).prepareArt()
+    await (await import('./src/world/porcelain.js')).prepareCup()
     await Promise.all([document.fonts.load('20px Korea'), document.fonts.load('18px Caps')])
     const renderer = new T.WebGLRenderer({
       canvas: document.querySelector('#world'),

@@ -3,7 +3,10 @@ import { T, compact, pi, s, c, mesh, group, box, ball, ring, texture, batch } fr
 // Keep articulated joints separate, combining only the rigid pieces of each bone.
 export function bind(...bones) {
   for (const bone of bones) {
-    const pieces = bone.children.filter((m) => m.isMesh && !m.material.transparent && !m.isInstancedMesh)
+    const pieces = bone.children.filter(
+      (m) => m.isMesh && !m.isSkinnedMesh && !m.material.transparent && !m.isInstancedMesh,
+    )
+    if (!pieces.length) continue
     const rigid = group(bone)
     rigid.add(...pieces)
     batch(rigid)

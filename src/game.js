@@ -32,15 +32,20 @@ export function createGame() {
   const world = new T.Scene()
   const camera = new T.PerspectiveCamera(51, 1, 0.045, 220)
   const menu = createMenu()
-  const story = createStory(camera, world, setupAudio())
+  const story = createStory(camera, world, setupAudio(), renderer)
   const resize = () => {
     camera.aspect = innerWidth / innerHeight
     camera.updateProjectionMatrix()
-    renderer.setPixelRatio(Math.min(devicePixelRatio, camera.aspect < 1 ? 1.55 : 1.45))
+    renderer.setPixelRatio(Math.min(devicePixelRatio, renderer.quality ?? (camera.aspect < 1 ? 1.55 : 1.45)))
     renderer.setSize(innerWidth, innerHeight, false)
     if (!story.ready) menu.resize()
   }
   resize()
+  renderer.domElement.addEventListener('webglcontextlost', (e) => e.preventDefault())
+  renderer.domElement.addEventListener('webglcontextrestored', () => {
+    resize()
+    draw()
+  })
   addEventListener('resize', resize)
   $('full').hidden = !document.fullscreenEnabled
   $('full').onclick = () =>
@@ -71,7 +76,8 @@ export function createGame() {
     }
   }
   function draw() {
-    if (story.ready) renderer.render(world, camera)
+    if (renderer.lens) renderer.lens.draw()
+    else if (story.ready) renderer.render(world, camera)
     else menu.draw(renderer)
   }
   function frame(now) {
@@ -80,9 +86,12 @@ export function createGame() {
     update(Math.min(story.mode === 'walk' ? 0.18 : 0.5, raw))
     if (story.ready) {
       slowFrames = raw > 0.055 && story.mode !== 'fade' ? slowFrames + 1 : Math.max(0, slowFrames - 1)
-      if (slowFrames === 25 && renderer.getPixelRatio() > 0.84) renderer.setPixelRatio(0.84)
+      if (slowFrames >= 15 && renderer.getPixelRatio() > 0.81 && !renderer.lens) {
+        renderer.setPixelRatio(Math.max(0.8, renderer.getPixelRatio() * 0.84))
+        slowFrames = 0
+      }
     }
-    const obscured = ['card', 'piano', 'search'].includes(story.mode)
+    const obscured = ['card', 'piano', 'search', 'inspect'].includes(story.mode)
     if (!obscured || now - lastPaint > 230) {
       draw()
       lastPaint = now

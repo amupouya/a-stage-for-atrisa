@@ -12,7 +12,7 @@ const result = await build({
 const css = readFileSync('styles/game.css', 'utf8').replace(
   /url\(["']?\.\.\/(assets\/[\w.-]+)["']?\)/g,
   (_, name) => {
-    const mime = name.endsWith('.png') ? 'image/png' : 'font/woff2'
+    const mime = name.endsWith('.webp') ? 'image/webp' : name.endsWith('.png') ? 'image/png' : 'font/woff2'
     return 'url(data:' + mime + ';base64,' + readFileSync(name).toString('base64') + ')'
   },
 )
@@ -25,7 +25,17 @@ const single = html
   .replace(/<link rel="stylesheet"[^>]+>/, () => '<style>' + css + '</style>')
   .replace(
     /<script type="module"[^>]+><\/script>/,
-    () => '<script>' + result.outputFiles[0].text + '<\/script>',
+    () =>
+      '<script>' +
+      result.outputFiles[0].text.replace(
+        /assets\/[\w-]+\.(webp|png|glb)/g,
+        (file, ext) =>
+          'data:' +
+          (ext === 'glb' ? 'model/gltf-binary' : 'image/' + ext) +
+          ';base64,' +
+          readFileSync(file).toString('base64'),
+      ) +
+      '<\/script>',
   )
   .replace(
     '</body>',

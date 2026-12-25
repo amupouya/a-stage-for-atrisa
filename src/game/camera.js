@@ -61,8 +61,8 @@ export function createCameraRig(camera) {
           look.set(0, 1.92, -3.3)
         } else if (u < show.stage) {
           const v = ease((u - show.reaction) / 3.7)
-          dest.set(-0.49 + 0.14 * v, 1.53 + 0.03 * v, -1.62 + 0.31 * v + (portrait ? 0.12 : 0))
-          look.set(0, portrait ? 1.5 : 1.36, 0.19)
+          dest.set(-0.86 + 0.25 * v, 1.56, portrait ? -4.76 : -2.42)
+          look.set(-0.49, 1.12, 0.19)
           fov = portrait ? 41 : 39
         } else if (u >= show.delivery && u < show.wide) {
           const v = ease((u - show.delivery) / 5.5)
@@ -101,6 +101,25 @@ export function createCameraRig(camera) {
         look.set(portrait ? 0.84 : 0.97, 2.93, -4.46)
       }
     }
+    if (mode === 'silk') {
+      const q = elapsed * 0.19
+      dest.set(s(q) * 1.25, 1.8 + 0.46 * c(q), -2.9 + (portrait ? 4.7 : 3.64) * (0.86 + 0.14 * c(q)))
+      look.set(0, 1.48, -2.9)
+    }
+    if (mode === 'candles' || mode === 'unwrap') {
+      const gift = mode === 'unwrap'
+      dest.set(gift ? 1.52 : -1.42, 2.06, -2.87 + (portrait ? 2.36 : 1.75))
+      look.set(gift ? 1 : -0.78, 1.54, -2.9)
+    }
+    if (hero.offer > 0 && mode === 'walk' && area !== 'theatre') {
+      let q = hero.offer,
+        angle = hero.rotation.y + 1.31
+      dest.lerp(
+        vec(p.x + (portrait ? 1.95 : 1.55) * s(angle), 1.73, p.z + (portrait ? 1.95 : 1.55) * c(angle)),
+        q,
+      )
+      look.lerp(hero.localToWorld(vec(0.14, 1.61, 0.26)), q)
+    }
     if (mode === 'card') {
       dest.lerp(p, 0.13)
       dest.y += 0.36
@@ -114,7 +133,10 @@ export function createCameraRig(camera) {
     camera.position.lerp(dest, f)
     focus.lerp(look, f)
     camera.lookAt(focus)
-    if (camera.fov !== fov) {
+    const near =
+      portrait && mode === 'ending' && elapsed >= show.reaction && elapsed < show.stage ? 3.72 : 0.045
+    if (camera.fov !== fov || camera.near !== near) {
+      camera.near = near
       camera.fov = fov
       camera.updateProjectionMatrix()
     }
