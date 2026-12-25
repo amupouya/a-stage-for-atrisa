@@ -4,6 +4,8 @@
 
 ![Moonlight over the tiled roofs of Seoul](assets/rooftops.webp)
 
+**[Play in your browser](https://amupouya.github.io/a-stage-for-atrisa/)**
+
 A white cat waits beside a sealed envelope. Across the rooftops, a theatre is getting ready for a performance with an audience of one.
 
 Follow the cat through snowy streets, search shop windows for folded stars, play a forgotten melody and light a stage. Take your time on the way. Some of the most personal moments happen when you wander away from the story or stand still for a little while.
@@ -83,7 +85,7 @@ Run `npm run format` to format the source and tests. The checked-in café stonew
 
 **Offline copy** — Run `npm run build` to generate `A Stage for Atrisa.html`. This self-contained file is excluded from Git. Rebuild it after source changes.
 
-**GitHub Pages** — The site uses relative paths and can run from a project subdirectory. A static deployment needs only `index.html`, `src/`, `styles/` and `assets/`. The server and development dependencies can stay on your machine.
+**GitHub Pages** — The [deployment workflow](.github/workflows/pages.yml) publishes the static game whenever changes reach `main`. It packages only the entry point and runtime directories. You can also run it manually from the repository’s Actions tab. The site uses relative paths and can run from a project subdirectory. A static deployment needs only `index.html`, `src/`, `styles/` and `assets/`. The server and development dependencies can stay on your machine.
 
 > [!IMPORTANT]
 > This is a personal gift. The original reference photograph stays outside the repository. The game includes names, private messages and recognizable artwork based on that photograph. Anyone who can access a deployed site can also access those assets, even if they have not discovered them in the game. Review site visibility before enabling Pages.
