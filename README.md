@@ -1,74 +1,91 @@
 # A Stage for Atrisa
-아트리사를 위한 무대
 
-A winter theatre adventure for Atrisa Ghafari, from Pouya.
+**아트리사를 위한 무대** · A Christmas adventure in Seoul, made for Atrisa Ghafari by Pouya.
 
-## Local development
+![Moonlight over the tiled roofs of Seoul](assets/rooftops.webp)
 
-Run `npm start` with Node.js 20 or newer, then open [localhost:8080](http://localhost:8080/). The server uses built-in Node modules and serves the source files directly. Refresh after an edit. Press Ctrl+C to stop the server.
+A white cat waits beside a sealed envelope. Across the rooftops, a theatre is getting ready for a performance with an audience of one.
 
-Start with `index.html` and `src/main.js`. The app uses WebGL 2 and starts audio on the first interaction. No build step or external service is required to play.
+Follow the cat through snowy streets, search shop windows for folded stars, play a forgotten melody and light a stage. Take your time on the way. Some of the most personal moments happen when you wander away from the story or stand still for a little while.
 
-| Location | Responsibility |
+| The invitation | The Street of Wishes |
 | --- | --- |
-| `src/game.js` | Renderer, viewport, audio controls and animation clock |
-| `src/game/` | Story progression, camera, controls, movement and theatre performance |
-| `src/game/direction.js` | Opening and finale timings shared by the camera, actors and sound cues |
-| `src/motif.js` | Piano phrases heard in the street, café, theatre and snow globe |
-| `src/puzzles/` | Shop clues, piano and gallery spotlights |
-| `src/world/` | Three.js models, materials, weather, rooms and stage miniature |
-| `src/ui/` | Title animation, pause menu, dialogue, photo controls and depth-of-field shader |
-| `src/memories/` | Additional rooms, original writing, artwork, book viewer and driving game |
-| `tools/porcelain.py` | Optional Blender 4.3 source for the café stoneware |
-| `src/music.js` | Original score and sound effects synthesized with Web Audio |
-| `styles/game.css` | Typography, responsive controls and title transitions |
-| `assets/` | Menu painting, local fonts, Three.js and license notices |
+| ![A blue butterfly rests on the letter beside the white cat](docs/images/invitation.jpg) | ![Atrisa faces a snowy street lined with lanterns and shops](docs/images/street.jpg) |
 
-## Play
+## Play locally
 
-- **Desktop** — Move with WASD or the arrows, hold Shift to run, drag to turn the camera, or click the ground to walk. Press E to interact. Press H or click the cat for a hint.
-- **Touch** — Drag the lower-left stick farther to run. Tap the action button by an object. Tap the cat for a hint.
-- **Shops** — Choose the illustrated object that answers the clue. Keyboard players can press 1, 2 or 3.
-- **Piano** — Tap the ivory keys or type the note names. Use “Hear it again” or “Show notes” as often as you like.
-- **Gallery** — Use the two arrows beneath each colour. On a keyboard, select a beam with 1, 2 or 3, then use the left and right arrows. Each beam locks when it fits.
-- **Finale** — The letter advances automatically. Press E or use the arrow to continue sooner. Drag the globe, shake it, replay the finale or revisit the street. Continue resumes from a street checkpoint. Begin the Story restarts the Christmas plot and retains the memories you found.
+Use Node.js 20 or newer and a browser with WebGL 2. The game ships with its runtime assets, so you can play immediately after cloning.
 
-- **Intermission** — Press Escape or the pause button while exploring. Memories returns to places you have already visited. Settings includes sound, reduced motion and render resolution.
-- **Photography** — Pause and choose Photo Mode. Use the sliders to frame the scene, change focus and adjust exposure. Tap the screen to return after hiding the controls. Save PNG exports an image with a 2560-pixel long edge.
-- **Books and prints** — Use the two arrows to browse. Drag a book to inspect its cover and spine. The two sides of the arcade controls steer left and right, as do the keyboard arrows.
-- **Saving** — The browser stores checkpoints and discoveries under `seoul.winter`. Saves are specific to the browser and site address. A different hostname or a later deployment starts with separate storage. Clearing site data removes these saves.
+```sh
+git clone https://github.com/amupouya/a-stage-for-atrisa.git
+cd a-stage-for-atrisa
+npm start
+```
 
-## Checks and optional offline build
+Open **[localhost:8080](http://localhost:8080/)** and choose **Begin the Story**. The first interaction enables audio. Refresh to see source edits. Press Ctrl+C in the terminal to stop the server.
 
-Run `npm ci` once for the development tools. Keep the local server running for the browser checks. Set `CHROME` if Chrome is installed somewhere other than `/usr/bin/google-chrome`.
+### Controls
 
-| Command | Purpose |
+| Action | Keyboard and mouse | Touch |
+| --- | --- | --- |
+| Walk | WASD, arrow keys or click the ground | Drag the stick or tap the ground |
+| Run | Hold Shift while moving | Push the stick to its edge |
+| Look around on the street | Drag across the scene | Swipe across the scene |
+| Interact | E or click the action button | Tap the action button |
+| Ask the cat for a hint | H or click the cat icon | Tap the cat icon |
+| Pause | Escape or the pause button | Tap the pause button |
+
+**At the piano**, play the notes with C–B or tap the keys. Use *Hear it again* and *Show notes* as often as you like. **In the gallery**, select a spotlight with 1–3 and adjust it with the arrow keys, or tap the arrows under each colour.
+
+### Making memories
+
+- **Continue** resumes at a street checkpoint. **Begin the Story** restarts the Christmas plot and keeps your discoveries. The pause menu lets you revisit places you have found.
+- **Photo Mode** freezes the scene. Adjust the camera, focus, exposure, pose and expression. Save a PNG with a 2560-pixel long edge, optionally framed as a postcard. Tap the scene to bring back hidden controls.
+- **Settings** includes sound, reduced motion and render resolution. Try *Light* on slower devices.
+- **Saves** live in browser storage under `seoul.winter`. Keep using the same browser and address. Localhost, 127.0.0.1 and a hosted site each have separate saves. Clearing site data removes them.
+
+## Develop
+
+The browser loads native JavaScript modules from `index.html`. Three.js renders the world and Web Audio synthesizes the score and effects. The Node server is only used for local development.
+
+| To change… | Start here |
 | --- | --- |
-| `npm test` | Walk through all four acts, replay and revisit with an accelerated simulation clock |
-| `MOBILE=1 npm test` | Repeat the story at 390 × 844 with touch actions, including the puzzles, letter and globe |
-| `npm run memories` | Walk the side streets, read the collection and verify the birthday sequence and local save. Use `MOBILE=1` for the touch version |
-| `npm run keepsakes` | Load a completed test save, export a photo, drive through all five gates and inspect the globe |
-| `npm run sound` | Render stereo audio in Chrome and check panning, rests, peaks and mute |
-| `npm run art` | Render 41 fixed camera views and report draw calls and triangles |
-| `MOBILE=1 npm run timing` | Measure six synchronous WebGL frame readbacks, renderer identity and available JS heap data. Readbacks force a GPU stall and do not measure display FPS |
-| `npm run touch` | Check movement and interaction with touch emulation and keyboard input |
-| `npm run build` | Regenerate the standalone offline file `A Stage for Atrisa.html` |
-| `npm run menu` | Check the local and offline menus, portrait layout and reduced motion after building |
-| `npm run format` | Format project code with Prettier |
+| Startup, rendering and adaptive resolution | [src/main.js](src/main.js) and [src/game.js](src/game.js) |
+| Story progression, movement and controls | [src/game/](src/game/) |
+| Camera choreography and theatre cues | [camera.js](src/game/camera.js), [direction.js](src/game/direction.js) and [performance.js](src/game/performance.js) |
+| Shop, piano and spotlight puzzles | [src/puzzles/](src/puzzles/) |
+| Seoul, the cast, weather and stage models | [src/world/](src/world/) |
+| Personal writing, optional rooms and artwork | [src/memories/](src/memories/) |
+| Menus, photography and typography | [src/ui/](src/ui/) and [styles/game.css](styles/game.css) |
+| Score, piano phrases and effects | [music.js](src/music.js) and [motif.js](src/motif.js) |
 
-The walkthrough uses scripted walking and advances the game clock between shots. It checks both manual and automatic page turns. Set `OUT` to choose where to save screenshots. The separate touch check runs the real animation loop and drives the joystick through the first shop.
+### Run the checks
 
-The art check writes screenshots to `/tmp/atrisa-art/review`. Use `MOBILE=1 npm run art -- /tmp/phone street cafe gallery hall globe` for selected views at 390 × 844. Use `face portrait profile hair stride run kitten paws tail` for the character studies. Use `invitation wish0 wish1 wish2 reaction curtains delivery bow salute letter globe` to review the story shots. Omit the view names to capture all of them. The review camera uses the game’s models, animation and lighting with the HUD hidden. Draw counts measure scene complexity. Use a physical phone for frame timing.
+Install the development tools with `npm ci`. Keep `npm start` running in another terminal for browser tests. Set `CHROME` to your Chrome executable if it differs from `/usr/bin/google-chrome`.
 
-The offline file and preview image are generated locally and excluded from Git. Make edits to the source files and rebuild the offline copy when needed.
+| Command | What it checks |
+| --- | --- |
+| `npm test` | All four acts, manual and automatic letter turns, replay and return to Seoul |
+| `MOBILE=1 npm test` | The same story with touch input at 390 × 844 |
+| `npm run memories` | Optional rooms, readable works, special interactions and saved progress |
+| `npm run keepsakes` | Photo export, arcade checkpoints and post-story interactions |
+| `npm run touch` | Joystick and keyboard input against the real animation loop |
+| `npm run sound` | Stereo placement, dynamic range, silence and mute |
+| `npm run art` | Fixed camera views, draw calls and triangle counts |
+| `MOBILE=1 npm run timing` | Synchronous WebGL readback times, renderer identity and available heap data |
+| `npm run build && npm run menu` | The local and offline menus, portrait layout and reduced motion |
 
-## Static hosting
+The walkthroughs advance a simulation clock between shots. Use `OUT` to choose a screenshot directory. For a smaller visual review, run `MOBILE=1 npm run art -- /tmp/phone street cafe gallery hall`. Touch emulation and synchronous GPU readbacks cannot establish frame rates on a physical phone.
 
-The site entry point is `index.html` at the repository root. The browser only needs that file and the `src/`, `styles/` and `assets/` directories. Relative paths support hosting under a GitHub Pages project subdirectory. The local Node server is only for development.
+Run `npm run format` to format the source and tests. The checked-in café stoneware can be rebuilt with `python tools/porcelain.py` in a Python environment with Blender’s `bpy` 4.3 module.
 
+## Offline and static hosting
 
-## Art and privacy
+**Offline copy** — Run `npm run build` to generate `A Stage for Atrisa.html`. This self-contained file is excluded from Git. Rebuild it after source changes.
 
-The two portrait sheets are original interpretations created using a private likeness reference. The reference photograph is outside the project. The illustrated sheets, personal writing and names are part of the static game and will be accessible to visitors if published.
+**GitHub Pages** — The site uses relative paths and can run from a project subdirectory. A static deployment needs only `index.html`, `src/`, `styles/` and `assets/`. The server and development dependencies can stay on your machine.
 
-The browser uses the checked-in WebP sheets and GLB directly. To recreate the ceramic asset, run `python tools/porcelain.py` in a Python environment containing Blender’s `bpy` 4.3 module. The runtime reader supports the specific uncompressed mesh layout exported by that script.
+> [!IMPORTANT]
+> This is a personal gift. The original reference photograph stays outside the repository. The game includes names, private messages and recognizable artwork based on that photograph. Anyone who can access a deployed site can also access those assets, even if they have not discovered them in the game. Review site visibility before enabling Pages.
+
+Third-party notices for Three.js and the bundled fonts are in [assets/](assets/).
