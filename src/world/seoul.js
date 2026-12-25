@@ -7,7 +7,6 @@ import {
   vec,
   mesh,
   group,
-  place,
   ball,
   box,
   cyl,
@@ -18,10 +17,8 @@ import {
   glow,
   pool,
   texture,
-  flat,
   sign,
   batch,
-  lamp,
 } from './craft.js'
 const wood = '#643238',
   trim = '#482433',

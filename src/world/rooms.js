@@ -7,12 +7,10 @@ import {
   vec,
   mesh,
   group,
-  place,
   ball,
   box,
   cyl,
   ring,
-  line,
   rod,
   star,
   glow,
@@ -23,7 +21,7 @@ import {
   batch,
   lamp,
 } from './craft.js'
-import { pineTree, wreath, bend } from './seoul.js'
+import { pineTree, wreath } from './seoul.js'
 const wood = '#7c3d2c',
   dark = '#381c26',
   brass = '#e7a74f',

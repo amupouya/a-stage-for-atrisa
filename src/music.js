@@ -4,7 +4,6 @@ let ctx,
   music,
   air,
   noise,
-  clock,
   beat = 0,
   next = 0,
   scene = 'title',
@@ -155,7 +154,7 @@ export function audio(on) {
     low.connect(air)
     air.connect(master)
     wind.start()
-    clock = setInterval(schedule, 90)
+    setInterval(schedule, 90)
   }
   enabled = on
   ctx.resume()

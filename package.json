@@ -3,10 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "python3 -m http.server 8080 --bind 127.0.0.1",
+    "start": "node server.mjs",
     "test": "node tests/play.mjs",
     "build": "node build.mjs",
-    "touch": "node tests/touch.mjs"
+    "touch": "node tests/touch.mjs",
+    "dev": "node server.mjs",
+    "format": "prettier --write src tests styles index.html server.mjs build.mjs",
+    "menu": "node tests/look.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.25.9",

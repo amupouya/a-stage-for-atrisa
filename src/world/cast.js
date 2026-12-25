@@ -1,34 +1,11 @@
-import {
-  T,
-  pi,
-  s,
-  c,
-  rand,
-  vec,
-  mesh,
-  group,
-  place,
-  ball,
-  box,
-  cyl,
-  ring,
-  line,
-  rod,
-  star,
-  glow,
-  pool,
-  texture,
-  flat,
-  sign,
-  batch,
-  lamp,
-} from './craft.js'
+import { T, pi, s, c, mesh, group, ball, box, cyl, ring, line, glow, pool } from './craft.js'
 const cream = '#fff4dd',
   wool = '#f1d9be',
   skin = '#ffba91',
   wine = '#ae1232',
   dark = '#271724',
-  locks = '#3b2027',
+  brows = '#a36740',
+  locks = '#f9cd78',
   shoe = '#421f28',
   leather = '#9f4827',
   gold = '#ffd07e'
@@ -49,7 +26,7 @@ export function atrisa(p) {
     arms = [],
     legs = [],
     eyes = []
-  let shadow = pool(root, 0, 0.038, 0, 1.42, 0.84)
+  pool(root, 0, 0.038, 0, 1.42, 0.84)
   pool(root, 0, 0.04, 0, 0.73, 0.45, '#281630', 0.87)
   const coat = mesh(
     body,
@@ -96,7 +73,7 @@ export function atrisa(p) {
     for (let y of [0.71, 0.88, 1.16]) ball(body, gold, 0.077 * i, y, y > 1 ? 0.182 : 0.32 - y * 0.108, 0.024)
   }
   ball(head, skin, 0, -0.007, 0.043, 0.274, 0.309, 0.255, 32)
-  ball(head, dark, 0, 0.057, -0.033, 0.315, 0.346, 0.292, 28)
+  ball(head, locks, 0, 0.057, -0.033, 0.315, 0.346, 0.292, 28)
   for (let i of [-1, 1]) {
     ball(head, skin, 0.267 * i, -0.041, 0.039, 0.043, 0.065, 0.037)
     ball(head, gold, 0.276 * i, -0.091, 0.052, 0.022)
@@ -107,7 +84,7 @@ export function atrisa(p) {
     ball(head, '#f38778', 0.154 * i, -0.1, 0.233, 0.042, 0.022, 0.025)
     line(
       head,
-      locks,
+      brows,
       [
         [i * 0.059, 0.044, 0.284],
         [i * 0.12, 0.063, 0.27],
@@ -138,23 +115,43 @@ export function atrisa(p) {
     ],
     0.008,
   )
-  for (let j = -4; j <= 4; j++) {
-    let a = j * 0.061,
-      off = Math.abs(j) * 0.021
+  // The waves vary in length and curl, with a thin champagne highlight on each ridge.
+  const shades = ['#df9f4f', '#f4bc62', '#ffdb8d', '#edb668']
+  // The crown follows the head, keeping the roots still while the ends sway.
+  for (let strand = -7; strand <= 7; strand++) {
+    const path = Array.from({ length: 10 }, (_, i) => {
+      const u = i / 9
+      const angle = 0.17 + u * 1.52
+      const azimuth = strand * 0.155 * (1 - 0.38 * u * u) + 0.07 * Math.sin(angle * 2)
+      return [
+        0.315 * Math.sin(angle) * Math.sin(azimuth),
+        0.057 + 0.346 * Math.cos(angle),
+        -0.033 - 0.292 * Math.sin(angle) * Math.cos(azimuth),
+      ]
+    })
+    line(head, strand % 2 ? '#edb457' : '#ffda88', path, 0.009)
+  }
+  for (let strand = -5; strand <= 5; strand++) {
+    const a = strand * 0.049
+    const edge = Math.abs(strand) / 5
+    const shade = shades[(strand + 5) % 4]
+    const path = Array.from({ length: 12 }, (_, i) => {
+      const u = i / 11
+      const wave = Math.sin(u * 11 + strand * 0.35)
+      return [
+        a * (0.64 + 0.54 * Math.sin(u * 2.7)) + wave * 0.038 * u,
+        0.15 - u * (0.93 - edge * 0.116 + 0.028 * Math.sin(strand * 3)),
+        -0.029 - 0.165 * Math.sin(u * 1.95) + 0.092 * edge * edge + 0.022 * wave,
+      ]
+    })
+    line(hair, shade, path, 0.068)
+    ball(hair, shade, ...path.at(-1), 0.067, 0.079, 0.065)
     line(
       hair,
-      [dark, locks, '#321a24'][Math.abs(j) % 3],
-      [
-        [a * 0.66, 0.14, -0.024],
-        [a, -0.06, -0.103 + off],
-        [a * 1.04, -0.26, -0.125 + off],
-        [a * 1.18 + 0.019, -0.438, -0.163 + off],
-        [a * 1.14 - 0.029, -0.606, -0.15 + off],
-        [a * 0.94, -0.736 + off, -0.175 + off],
-      ],
-      0.079,
+      '#ffe29e',
+      path.slice(2).map(([x, y, z]) => [x - 0.013, y, z - 0.063]),
+      0.009,
     )
-    ball(hair, locks, a * 0.94, -0.718 + off, -0.175 + off, 0.078, 0.116, 0.075)
   }
   ribbon(hair, 0, -0.174, -0.235, 1.05)
   for (let j = 0; j < 3; j++)

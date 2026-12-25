@@ -1,18 +1,18 @@
 @font-face {
   font-family: SerifArt;
-  src: url(assets/serif.woff2);
+  src: url(../assets/serif.woff2);
 }
 @font-face {
   font-family: Script;
-  src: url(assets/script.woff2);
+  src: url(../assets/script.woff2);
 }
 @font-face {
   font-family: Caps;
-  src: url(assets/caps.woff2);
+  src: url(../assets/caps.woff2);
 }
 @font-face {
   font-family: Korea;
-  src: url(assets/korean.woff2);
+  src: url(../assets/korean.woff2);
 }
 * {
   box-sizing: border-box;
@@ -40,7 +40,8 @@ body {
   text-align: center;
 }
 body,
-canvas,
+#world,
+#lights,
 #title,
 #shade,
 #fade,
@@ -51,9 +52,11 @@ canvas,
   width: 100%;
   height: 100%;
 }
-canvas {
-  display: block;
-  background: url(assets/seoul.png) center center/cover;
+#postcard {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: url(../assets/seoul.png) center center/cover;
 }
 #shade {
   background:
@@ -524,7 +527,7 @@ p {
   font: clamp(22px, 4vh, 36px) Caps;
 }
 @media (min-aspect-ratio: 18/10) {
-  canvas {
+  #postcard {
     background-size: 100% 100%;
   }
 }
@@ -660,4 +663,110 @@ p {
 .paper:has(.ticket) p:first-line {
   font: 500 27px Caps;
   color: var(--red);
+}
+
+/* The title choreography uses only transforms, opacity and light. */
+@media (prefers-reduced-motion: no-preference) {
+  #postcard {
+    will-change: transform;
+  }
+  .crest {
+    animation:
+      rise 1s both,
+      starlight 3.6s ease-in-out infinite;
+  }
+  h1 {
+    animation: rise 1.05s 0.08s both;
+  }
+  h1 span {
+    animation:
+      lettering 1.2s 0.18s both,
+      gilt 6s 1.8s infinite;
+    background-image:
+      linear-gradient(112deg, transparent 37%, #fffbe8 50%, transparent 63%),
+      linear-gradient(#fff9dc 12%, #ffda8c 70%, #f7b76b);
+    background-size:
+      250% 100%,
+      100% 100%;
+    background-position:
+      100% 0,
+      center;
+  }
+  .ko {
+    animation: rise 1s 0.35s both;
+  }
+  #begin {
+    animation:
+      rise 1s 0.5s backwards,
+      pulse 4s 1.5s ease-in-out infinite;
+  }
+  #begin i {
+    display: inline-block;
+    animation: jewel-spin 5s infinite;
+  }
+  #begin i:last-child {
+    animation-delay: 0.32s;
+  }
+  #begin:hover i {
+    animation-duration: 1.6s;
+  }
+  #begin:hover {
+    transform: translateY(-2px);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes lettering {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes starlight {
+  50% {
+    filter: drop-shadow(0 0 12px #ffd471) brightness(1.3);
+    scale: 1.045;
+  }
+}
+@keyframes gilt {
+  0% {
+    background-position:
+      100% 0,
+      center;
+  }
+  38%,
+  100% {
+    background-position:
+      0 0,
+      center;
+  }
+}
+@keyframes jewel-spin {
+  0%,
+  65% {
+    transform: rotate(0);
+  }
+  82% {
+    transform: rotate(90deg) scale(1.45);
+  }
+  100% {
+    transform: rotate(180deg);
+  }
+}
+@keyframes pulse {
+  50% {
+    filter: drop-shadow(0 0 9px #ffbc5766) brightness(1.09);
+  }
 }

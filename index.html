@@ -1,27 +1,65 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<link rel="icon" href="data:,"><meta name="theme-color" content="#111a3d"><title>A Stage for Atrisa • 아트리사를 위한 무대</title>
-<link rel="preload" href="assets/seoul.png" as="image">
-<link rel="stylesheet" href="story.css">
-</head><body>
-<canvas id="world" aria-label="Snowy Seoul"></canvas>
-<div id="shade"></div>
-<div id="title">
-<div class="lockup">
-<svg class="crest" viewBox="0 0 220 46" fill="currentColor" aria-hidden="true">
-<path d="M110 0 Q112 21 128 23 Q112 25 110 46 Q108 25 92 23 Q108 21 110 0M99 12L110 20L121 12L113 23L121 34L110 26L99 34L107 23Z"/>
-<path d="M0 23L74 22L82 23L74 24ZM220 23L146 22L138 23L146 24ZM86 19L89 23L86 27L83 23ZM134 19L137 23L134 27L131 23Z"/>
-</svg>
-<h1>A Stage for <span>Atrisa</span></h1>
-<div lang="ko" class="ko">아트리사를 위한 무대</div>
-<button id="begin" class="jewel"><i>✦</i>Begin the Story<i>✦</i></button>
-</div></div>
-<nav><button id="sound" aria-label="Play music"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z"/><path id="waves" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/><path id="mute" d="m16 10 5 5m0-5-5 5"/></svg></button>
-<button id="full" aria-label="Toggle fullscreen"><svg viewBox="0 0 24 24"><path d="M4 10V4H10 M14 4H20V10 M20 14V20H14 M10 20H4V14"/></svg></button></nav>
-<section id="hud" hidden><div id="act"></div><div id="task"></div></section>
-<div id="notice"></div>
-<div id="controls" hidden><button id="guide" title="Call the cat" aria-label="Call the cat for a hint"><svg viewBox="0 0 28 28"><path d="M4 13L4 4L11 9Q14 8 17 9L24 4V13Q30 24 14 24T4 13ZM9 15V16M19 15V16M13 18H15L14 19ZM6 18L1 17M6 20L1 21M22 18L27 17M22 20L27 21"/></svg></button><button id="action" class="jewel" hidden></button><div id="stick"><b></b></div></div>
-<div id="panel" hidden></div><div id="fade"></div>
-<script type="module" src="story.js"></script>
-</body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <link rel="icon" href="data:," />
+    <meta name="theme-color" content="#111a3d" />
+    <title>A Stage for Atrisa • 아트리사를 위한 무대</title>
+    <link rel="preload" href="assets/seoul.png" as="image" />
+    <link rel="stylesheet" href="styles/game.css" />
+  </head>
+  <body>
+    <div id="postcard" aria-hidden="true"><canvas id="lights"></canvas></div>
+    <canvas id="world" aria-label="Snowy Seoul"></canvas>
+    <div id="shade"></div>
+    <div id="title">
+      <div class="lockup">
+        <svg class="crest" viewBox="0 0 220 46" fill="currentColor" aria-hidden="true">
+          <path
+            d="M110 0 Q112 21 128 23 Q112 25 110 46 Q108 25 92 23 Q108 21 110 0M99 12L110 20L121 12L113 23L121 34L110 26L99 34L107 23Z"
+          />
+          <path
+            d="M0 23L74 22L82 23L74 24ZM220 23L146 22L138 23L146 24ZM86 19L89 23L86 27L83 23ZM134 19L137 23L134 27L131 23Z"
+          />
+        </svg>
+        <h1>A Stage for <span>Atrisa</span></h1>
+        <div lang="ko" class="ko">아트리사를 위한 무대</div>
+        <button id="begin" class="jewel"><i>✦</i>Begin the Story<i>✦</i></button>
+      </div>
+    </div>
+    <nav>
+      <button id="sound" aria-label="Play music">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 9H7L12 5V19L7 15H3Z" />
+          <path id="waves" d="M16 8Q20 12 16 16M19 5Q26 12 19 19" />
+          <path id="mute" d="m16 10 5 5m0-5-5 5" />
+        </svg>
+      </button>
+      <button id="full" aria-label="Toggle fullscreen">
+        <svg viewBox="0 0 24 24"><path d="M4 10V4H10 M14 4H20V10 M20 14V20H14 M10 20H4V14" /></svg>
+      </button>
+    </nav>
+    <section id="hud" hidden>
+      <div id="act"></div>
+      <div id="task"></div>
+    </section>
+    <div id="notice"></div>
+    <div id="controls" hidden>
+      <button id="guide" title="Call the cat" aria-label="Call the cat for a hint">
+        <svg viewBox="0 0 28 28">
+          <path
+            d="M4 13L4 4L11 9Q14 8 17 9L24 4V13Q30 24 14 24T4 13ZM9 15V16M19 15V16M13 18H15L14 19ZM6 18L1 17M6 20L1 21M22 18L27 17M22 20L27 21"
+          />
+        </svg></button
+      ><button id="action" class="jewel" hidden></button>
+      <div id="stick"><b></b></div>
+    </div>
+    <div id="panel" hidden></div>
+    <div id="fade"></div>
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>

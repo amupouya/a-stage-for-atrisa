@@ -13,34 +13,12 @@ page.on('pageerror', (err) => {
 page.on('console', (m) => {
   if (m.type() === 'error') console.log(m.text())
 })
-await page.route('**/story.js', async (route) => {
-  const res = await route.fetch()
-  await route.fulfill({
-    response: res,
-    body:
-      (await res.text()).replace(
-        /requestAnimationFrame\(animate\);?\s*\}/,
-        'if(!ready)requestAnimationFrame(animate)\n}',
-      ) +
-      `
- window.game={
- paint(){tick(.01);renderer.render(world,camera)}, get mode(){return mode}, get chapter(){return chapter},
- info(){return [hero.position.toArray(),renderer.info.render.calls,renderer.info.render.triangles]},
- advance(seconds){for(let i=0;i<Math.round(seconds*40);i++)tick(.025)},
- async walk(){
- let a=area==='street'?closest():objectives()[0]
- if(area==='street'&&Math.abs(hero.position.z-a.p.z)>4){
- walkTo=vec(bend(hero.position.z),0,hero.position.z)
- this.advance(2)
- }
- walkTo=a.p.clone()
- for(let n=0;n<550&&gap(a)>1.19;n++)tick(.025)
- this.advance(.22);walkTo=null;frameCamera(1,true)
- return [gap(a),a.name]
- }
- }`,
-  })
-})
+await page.route('**/src/main.js', (route) =>
+  route.fulfill({
+    path: 'tests/simulation.js',
+    contentType: 'text/javascript',
+  }),
+)
 const click = (sel) => page.evaluate((sel) => document.querySelector(sel).click(), sel)
 const advance = (n) => page.evaluate((n) => game.advance(n), n)
 const mode = async (name) => {
@@ -67,7 +45,6 @@ try {
   await shot('intro')
   await advance(8)
   await mode('walk')
-  console.log(await page.evaluate(() => game.info()))
   await shot('street')
   await page.keyboard.press('e')
   await mode('card')

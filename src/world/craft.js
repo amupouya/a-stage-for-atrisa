@@ -1,5 +1,5 @@
-import * as T from './assets/three.module.min.js'
-import { RoundedBoxGeometry } from './assets/RoundedBoxGeometry.js'
+import * as T from '../../assets/three.module.min.js'
+import { RoundedBoxGeometry } from '../../assets/RoundedBoxGeometry.js'
 export { T }
 export const pi = Math.PI,
   s = Math.sin,

@@ -3,11 +3,24 @@
 
 A winter theatre adventure for Atrisa Ghafari, from Pouya.
 
+## Local development
+
+Run `npm start` with Node.js 20 or newer, then open [localhost:8080](http://localhost:8080/). The server uses built-in Node modules and serves the source files directly. Refresh after an edit. Press Ctrl+C to stop the server.
+
+Start with `index.html` and `src/main.js`. The app uses WebGL 2 and starts audio on the first interaction. No build step or external service is required to play.
+
+| Location | Responsibility |
+| --- | --- |
+| `src/game.js` | Renderer, viewport, audio controls and animation clock |
+| `src/game/` | Story progression, camera, controls, movement and theatre performance |
+| `src/puzzles/` | Shop clues, piano and gallery spotlights |
+| `src/world/` | Three.js models, materials, weather, rooms and stage miniature |
+| `src/ui/` | Title animation, lighting and dialogue |
+| `src/music.js` | Original score and sound effects synthesized with Web Audio |
+| `styles/game.css` | Typography, responsive controls and title transitions |
+| `assets/` | Menu painting, local fonts, Three.js and license notices |
+
 ## Play
-
-Open **A Stage for Atrisa.html** in a recent desktop browser with WebGL 2 enabled. This single file includes the game, artwork, fonts, Three.js and license notices. Sound starts when you begin. The speaker in the corner also lets you play music on the title screen.
-
-For iPhone, serve the site over HTTPS and open the link in Safari. A file preview in a messaging app may block JavaScript.
 
 - **Desktop** — Move with WASD or the arrows, hold Shift to run, drag to turn the camera, or click the ground to walk. Press E to interact. Press H or click the cat for a hint.
 - **Touch** — Drag the lower-left stick farther to run. Tap the action button by an object. Tap the cat for a hint.
@@ -16,16 +29,20 @@ For iPhone, serve the site over HTTPS and open the link in Safari. A file previe
 - **Gallery** — Use the two arrows beneath each colour. On a keyboard, select a beam with 1, 2 or 3, then use the left and right arrows. Each beam locks when it fits.
 - **Finale** — The letter advances automatically. Press E or use the arrow to continue sooner. Drag the globe, shake it, replay the finale or revisit the street. Reloading starts a new story.
 
-## Host the game
+## Checks and optional offline build
 
-Unzip **Atrisa-static.zip** into the root of any static site, with index.html at the top level. All paths are relative, so a subdirectory works too. No backend, remote fonts, API keys or CDN requests are needed.
+Run `npm ci` once for the development tools. Keep the local server running for the browser checks. Set `CHROME` if Chrome is installed somewhere other than `/usr/bin/google-chrome`.
 
-For a local preview, run `npm start` in the project directory with Python 3 installed. Open [the local game](http://127.0.0.1:8080/).
+| Command | Purpose |
+| --- | --- |
+| `npm test` | Walk through all four acts, replay and revisit with an accelerated simulation clock |
+| `npm run touch` | Check movement and interaction with touch emulation and keyboard input |
+| `npm run build` | Regenerate the standalone offline file `A Stage for Atrisa.html` |
+| `npm run menu` | Check the local and offline menus, portrait layout and reduced motion after building |
+| `npm run format` | Format project code with Prettier |
 
-## Development
+The offline file and preview image are generated locally and excluded from Git. Make edits to the source files and rebuild the offline copy when needed.
 
-The browser loads the source modules directly. Three.js and RoundedBoxGeometry are vendored under assets. Run `npm ci` for the development tools, then `npm run build` to recreate the single-file edition. The static ZIP uses the source modules and assets directly.
+## Static hosting
 
-With the preview server running, run `npm test` for a scripted story walkthrough with an accelerated simulation clock, then `npm run touch` for a real-time touch and keyboard check. The tests expect Chrome at /usr/bin/google-chrome. Set CHROME to use a different local executable. Screenshots are saved in /tmp.
-
-The title uses original generated artwork with a Three.js snowfall and light layer. All playable models are built from procedural geometry. The miniature on stage reuses the street models. Web Audio synthesizes the score and effects in the browser. Third-party library and font licenses are in assets.
+The site entry point is `index.html` at the repository root. The browser only needs that file and the `src/`, `styles/` and `assets/` directories. Relative paths support hosting under a GitHub Pages project subdirectory. The local Node server is only for development.

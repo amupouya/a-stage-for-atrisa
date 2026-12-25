@@ -1,29 +1,4 @@
-import {
-  T,
-  pi,
-  s,
-  c,
-  rand,
-  vec,
-  mesh,
-  group,
-  place,
-  ball,
-  box,
-  cyl,
-  ring,
-  line,
-  rod,
-  star,
-  glow,
-  pool,
-  texture,
-  flat,
-  sign,
-  batch,
-  lamp,
-  snow,
-} from './craft.js'
+import { T, pi, s, c, rand, mesh, group, ball, box, cyl, star, glow, sign, snow } from './craft.js'
 import { bend } from './seoul.js'
 export function keepsake(parent, street) {
   let g = group(parent, 0, 1.18, -6.23),
@@ -52,7 +27,7 @@ export function keepsake(parent, street) {
     let m = group(city)
     cyl(m, ['#c92338', '#4d7694', '#fff4c9', '#345441', '#bd6541'][i], 0, 0.69, 0, 0.47, 1.24, 0.286)
     ball(m, '#ffc4a5', 0, 1.57, 0, 0.377)
-    ball(m, '#392332', 0, 1.738, 0, 0.398, 0.297, 0.401)
+    ball(m, i === 2 ? '#f9cd78' : '#392332', 0, 1.738, 0, 0.398, 0.297, 0.401)
     figures.push(m)
   }
   let plaque = sign(g, 'For Atrisa — Christmas 2026', 0, 0.271, 3.556, 3.13, 0.37, '#ffcb78', '#592333')
