@@ -63,6 +63,9 @@ try {
       z,
       orbit = 0,
       turn = Math.PI,
+      close,
+      speed = 0,
+      angle = 0,
     }) => {
       scene.showArea(area)
       scene.marker.visible = false
@@ -93,15 +96,38 @@ try {
       }
       const time = 4.5 + elapsed
       scene.animateWeather(0.02, time, area)
-      hero.tick(0.02, time, 0, mode === 'ending' ? 1 : 0, 0)
-      cat.tick(time, 0)
+      hero.tick(speed ? 0.19 : 0.02, time, speed, mode === 'ending' ? 1 : 0, 0)
+      cat.tick(time, speed ? 1 : 0)
       rig({ hero, area, mode, chapter, orbit, elapsed }, 0.01, true)
+      if (close) {
+        const pet = close === 'cat',
+          subject = pet ? cat : hero
+        hero.visible = !pet
+        cat.visible = pet
+        subject.rotation.y = angle
+        const { x, z } = subject.position
+        const y = pet ? 0.355 : close === 'full' ? 1.04 : 1.55
+        const distance = pet ? 1.47 : close === 'full' ? 3.76 : 1.71
+        camera.position.set(x, y + 0.075, z + distance)
+        camera.lookAt(x, y, z)
+        camera.fov = 36
+        camera.updateProjectionMatrix()
+      }
       renderer.render(world, camera)
       const { calls, triangles } = renderer.info.render
       return { calls, triangles }
     }
   })
   const marks = {
+    stride: { close: 'full', angle: 0.26, z: 10, speed: 2 },
+    face: { close: 'face', z: 10 },
+    portrait: { close: 'face', angle: 0.59, z: 10 },
+    profile: { close: 'face', angle: 1.04, z: 10 },
+    hair: { close: 'face', angle: 3, z: 10 },
+    run: { close: 'full', angle: 2.08, z: 10, speed: 4 },
+    kitten: { close: 'cat', z: 10 },
+    paws: { close: 'cat', angle: 1.3, z: 10, speed: 2 },
+    tail: { close: 'cat', angle: 2.7, z: 10 },
     intro: { mode: 'intro', elapsed: 0.5, z: 18, chapter: 0 },
     street: { z: 18, chapter: 0 },
     books: { x: -2, z: 18, orbit: 0.38 },

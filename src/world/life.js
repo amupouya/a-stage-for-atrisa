@@ -1,3 +1,4 @@
+import { sleepingHead } from './kitten.js'
 import { T, pi, s, c, group, mesh, ball, box, cyl, line, pool, texture, batch } from './craft.js'
 
 function sleeper(parent, ginger) {
@@ -7,23 +8,8 @@ function sleeper(parent, ginger) {
   box(g, '#502532', 0, -0.17, 0, 1.14, 0.33, 0.79, 0.06)
   box(g, '#bc3d34', 0, 0.02, 0, 1.2, 0.12, 0.8, 0.05)
   ball(g, fur, 0, 0.24, 0, 0.49, 0.23, 0.313)
-  for (let i of [-1, 1]) {
-    ball(g, '#fff2dc', 0.18 * i, 0.141, 0.231, 0.109, 0.067, 0.117)
-    cyl(g, fur, -0.18 + i * 0.149, 0.446, 0.14, 0.118, 0.219, 0.009, 4).rotation.z = -i * 0.34
-    line(
-      g,
-      '#392131',
-      [
-        [-0.18 + i * 0.064, 0.326, 0.334],
-        [-0.18 + i * 0.1, 0.317, 0.32],
-        [-0.18 + i * 0.14, 0.33, 0.288],
-      ],
-      0.01,
-    )
-  }
-  ball(g, fur, -0.18, 0.34, 0.125, 0.253, 0.207, 0.222, 16)
-  ball(g, '#fff1d2', -0.18, 0.26, 0.312, 0.106, 0.064, 0.041)
-  ball(g, '#b7605c', -0.18, 0.286, 0.358, 0.031, 0.023, 0.014)
+  for (let i of [-1, 1]) ball(g, '#fff2dc', 0.18 * i, 0.141, 0.231, 0.109, 0.067, 0.117)
+  sleepingHead(g, fur)
   line(
     g,
     fur,
