@@ -16,9 +16,9 @@ export function createCameraRig(camera) {
       look.set(p.x * 0.91 + cx * 0.09 - s(orbit) * 1.6, 1.26, p.z - 1.6 * c(orbit))
       if (chapter === 4 && p.z < -19) {
         let q = ease((-p.z - 19) / 6)
-        dest.z += q * 1.4
-        dest.y += q * 0.93
-        look.y += q * 0.68
+        dest.z += q * (portrait ? 6.8 : 1.4)
+        dest.y += q * (portrait ? 4.12 : 0.93)
+        look.y += q * (portrait ? 0.38 : 0.68)
       }
       if (mode === 'intro') {
         let u = ease(elapsed / 7.6)
@@ -31,7 +31,7 @@ export function createCameraRig(camera) {
       }
     } else if (area === 'theatre') {
       dest.set(p.x * 0.38, 2.38, p.z + 4.79)
-      look.set(0, 1.61, p.z - 2.03)
+      look.set(0, 1.61 + 0.28 * ease(p.z / 9), p.z - 2.03)
       if (mode === 'ending' || mode === 'verse') {
         let v = mode === 'verse' ? 1 : ease(elapsed / 12.5)
         dest.set(0.54 * (1 - v), 2.13 + v * 4.25, 4.44 + zoom * 1.29 - v * 2.32 + (portrait ? 3 : 0))
@@ -46,8 +46,8 @@ export function createCameraRig(camera) {
         look.set(0, 2.78 + v * (portrait ? -0.3 : -0.39), -6.23)
       }
     } else {
-      dest.set(p.x * 0.46, 2.46, p.z + 3.99)
-      look.set(p.x * 0.56, 1.47, p.z - 2.17)
+      dest.set(p.x * (portrait ? 0.62 : 0.46), 2.46, p.z + 3.99)
+      look.set(p.x * (portrait ? 0.78 : 0.56), 1.47, p.z - 2.17)
       if (mode === 'lights' || mode === 'solved') {
         dest.set(0, 3.14, portrait ? Math.max(2.47, 3.18 / a - 5) : 2.12)
         look.set(0, portrait ? 1.78 : 1.72, -5.2)

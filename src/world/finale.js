@@ -1,12 +1,46 @@
-import { T, pi, s, c, rand, mesh, group, ball, box, cyl, star, glow, sign, snow } from './craft.js'
+import { filigree } from './scenery.js'
+import { T, pi, s, c, rand, mesh, group, ball, box, cyl, star, glow, sign, snow, batch } from './craft.js'
 import { bend } from './seoul.js'
+// The audience sees the full street at about one tenth scale. Keep the same
+// silhouettes and painted surfaces, with fewer subdivisions on the tiny props.
+function miniature(houses) {
+  const model = houses.clone()
+  const bead = new T.OctahedronGeometry(1),
+    sphere = new T.IcosahedronGeometry(1, 0)
+  const reduced = new Map()
+  model.traverse((m) => {
+    if (!m.isInstancedMesh) return
+    const g = m.geometry
+    if (g.type === 'IcosahedronGeometry') m.geometry = bead
+    if (g.type === 'SphereGeometry') m.geometry = sphere
+    if (g.type === 'CylinderGeometry' && g.parameters.radialSegments > 6) {
+      if (!reduced.has(g)) {
+        const { radiusTop, radiusBottom, height, openEnded } = g.parameters
+        reduced.set(g, new T.CylinderGeometry(radiusTop, radiusBottom, height, 6, 1, openEnded))
+      }
+      m.geometry = reduced.get(g)
+    }
+    if (g.type === 'PlaneGeometry' && g.parameters.widthSegments >= 30) {
+      const { widthSegments: w, heightSegments: h } = g.parameters
+      const index = []
+      for (let j = 0; j < h; j++)
+        for (let i = 0; i < w; i += 2) {
+          const k = j * (w + 1) + i,
+            next = k + w + 1
+          index.push(k, next, k + 2, next, next + 2, k + 2)
+        }
+      m.geometry = g.clone().setIndex(index)
+    }
+  })
+  return model
+}
 export function keepsake(parent, street) {
   let g = group(parent, 0, 1.18, -6.23),
     turn = group(g, 0, 0.49, 0),
     base = group(g),
     city = group(turn, 0, 0, 0.58)
   city.scale.set(0.165, 0.187, 0.099)
-  city.add(street.houses.clone())
+  city.add(miniature(street.houses))
   for (let i = 1; i < 6; i += 2) {
     let lights = street.strings[i].clone()
     lights.visible = true
@@ -15,20 +49,25 @@ export function keepsake(parent, street) {
   cyl(base, '#5e2630', 0, 0.22, 0, 3.54, 0.56, 3.28, 96)
   for (let y of [0.04, 0.15, 0.43]) cyl(base, '#dfa047', 0, y, 0, 3.59 - y * 0.44, 0.076, 3.59 - y * 0.44, 96)
   cyl(turn, '#dae9ff', 0, -0.013, 0, 3.31, 0.092, 3.3, 96)
+  const edgeSnow = group(turn)
   for (let j = 0; j < 68; j++)
-    ball(turn, '#dbe5ff', 3.13 * s(j * 0.0924), 0.024, 3.13 * c(j * 0.0924), 0.185, 0.071, 0.18, 7)
+    ball(edgeSnow, '#dbe5ff', 3.13 * s(j * 0.0924), 0.024, 3.13 * c(j * 0.0924), 0.185, 0.071, 0.18, 7)
+  batch(edgeSnow)
+  filigree(base, turn)
   let tower = group(turn, 0.39, 0.032, -2.75)
   cyl(tower, '#edc3b9', 0, 1.36, 0, 0.086, 2.69, 0.048)
   cyl(tower, '!#f5829c', 0, 2.55, 0, 0.177, 0.23, 0.198)
   cyl(tower, '!#ffc698', 0, 2.92, 0, 0.022, 0.66, 0.013)
   glow(tower, 0, 3.25, 0, 0.4)
+  batch(base)
+  batch(tower)
   let figures = []
   for (let i = 0; i < 5; i++) {
     let m = group(city)
     cyl(m, ['#c92338', '#4d7694', '#fff4c9', '#345441', '#bd6541'][i], 0, 0.69, 0, 0.47, 1.24, 0.286)
     ball(m, '#ffc4a5', 0, 1.57, 0, 0.377)
     ball(m, i === 2 ? '#f9cd78' : '#392332', 0, 1.738, 0, 0.398, 0.297, 0.401)
-    figures.push(m)
+    figures.push(batch(m))
   }
   let plaque = sign(g, 'For Atrisa — Christmas 2026', 0, 0.271, 3.556, 3.13, 0.37, '#ffcb78', '#592333')
   const glass = mesh(
@@ -45,7 +84,10 @@ export function keepsake(parent, street) {
  vec3 n=normalize(N),v=normalize(V);float fres=pow(1.-abs(dot(n,v)),3.6);
  float a=pow(max(0.,dot(n,normalize(vec3(-.57,.67,.43)))),100.);
  float b=pow(max(0.,dot(n,normalize(vec3(.8,.32,.49)))),200.);
- gl_FragColor=vec4(.62,.79,1.,.017+.43*fres+.41*a+.35*b);}`,
+ vec3 reflection=reflect(-v,n);
+ float panel=pow(max(0.,dot(reflection,normalize(vec3(-.84,.49,-.41)))),39.);
+ float glint=pow(max(0.,dot(reflection,normalize(vec3(.83,.4,-.54)))),79.);
+ gl_FragColor=vec4(.69,.85,1.,.012+.52*fres+.52*a+.31*b+.29*panel+.42*glint);}`,
     }),
     0,
     1.96,
@@ -63,6 +105,11 @@ export function keepsake(parent, street) {
     stars = []
   for (let i = 0; i < 74; i++)
     stars.push(star(rain, rand() * 13 - 6.5, rand() * 10 + 1, -rand() * 8 - 2, 0.04 + rand() * 0.1))
+  const falling = new T.InstancedMesh(stars[0].geometry, stars[0].material, stars.length)
+  falling.instanceMatrix.setUsage(T.DynamicDrawUsage)
+  falling.frustumCulled = false
+  rain.clear()
+  rain.add(falling)
   const indoor = snow(rain, 1500, 16, 11, 14, 0.054)
   indoor.position.z = -4
   let envelope = group(parent, -0.23, 1.22, -2.24)
@@ -89,7 +136,10 @@ export function keepsake(parent, street) {
           if (m.position.y < 1) m.position.y += 9
           m.rotation.y = t * 1.76 + i
           m.rotation.z = t * 0.39 + i
+          m.updateMatrix()
+          falling.setMatrixAt(i, m.matrix)
         })
+        falling.instanceMatrix.needsUpdate = true
       }
       if (flakes.visible) flakes.tick(dt, t, 1 + shake * 8)
     },

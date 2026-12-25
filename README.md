@@ -36,10 +36,13 @@ Run `npm ci` once for the development tools. Keep the local server running for t
 | Command | Purpose |
 | --- | --- |
 | `npm test` | Walk through all four acts, replay and revisit with an accelerated simulation clock |
+| `npm run art` | Render 23 fixed camera views and report draw calls and triangles |
 | `npm run touch` | Check movement and interaction with touch emulation and keyboard input |
 | `npm run build` | Regenerate the standalone offline file `A Stage for Atrisa.html` |
 | `npm run menu` | Check the local and offline menus, portrait layout and reduced motion after building |
 | `npm run format` | Format project code with Prettier |
+
+The art check writes screenshots to `/tmp/atrisa-art/review`. Use `MOBILE=1 npm run art -- /tmp/phone street cafe gallery hall globe` for selected views at 390 × 844. Omit the view names to capture all of them. The review camera uses the game’s models, animation and lighting with the HUD hidden. Draw counts measure scene complexity. Use a physical phone for frame timing.
 
 The offline file and preview image are generated locally and excluded from Git. Make edits to the source files and rebuild the offline copy when needed.
 

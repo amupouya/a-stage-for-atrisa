@@ -26,7 +26,17 @@ const mode = async (name) => {
   console.log(name)
 }
 const shot = async (n) => {
-  if (n !== 'mobile') await page.evaluate(() => game.paint())
+  // Let any resize events finish resetting the WebGL drawing buffer before capture.
+  if (n !== 'mobile')
+    await page.evaluate(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() => {
+            game.paint()
+            resolve()
+          }),
+        ),
+    )
   await page.waitForTimeout(680)
   await page.screenshot({ path: '/tmp/' + n + '.jpg', quality: 90 })
 }

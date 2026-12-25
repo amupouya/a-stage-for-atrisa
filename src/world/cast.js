@@ -1,3 +1,4 @@
+import { bind, embroidery, knitScarf } from './tailoring.js'
 import { T, pi, s, c, mesh, group, ball, box, cyl, ring, line, glow, pool } from './craft.js'
 const cream = '#fff4dd',
   wool = '#f1d9be',
@@ -17,6 +18,8 @@ function ribbon(p, x, y, z, k) {
     box(g, wine, i * 0.066, -0.095, 0, 0.056, 0.19, 0.021).rotation.z = i * 0.39
   }
   ball(g, '#d12541', 0, 0, 0, 0.045)
+  ball(g, gold, 0, 0, -0.043, 0.021, 0.021, 0.013)
+  bind(g)
 }
 export function atrisa(p) {
   let root = group(p),
@@ -51,6 +54,8 @@ export function atrisa(p) {
     0,
   )
   coat.scale.z = 0.82
+  embroidery(body, coat)
+  head.scale.setScalar(0.91)
   for (let y of [0.438, 1.013]) {
     let r = y < 1 ? 0.397 : 0.226
     ring(body, wool, 0, y, 0, r, 0.022).rotation.x = pi / 2
@@ -80,6 +85,17 @@ export function atrisa(p) {
     let eye = group(head, 0.112 * i, -0.043, 0.273)
     eyes.push(eye)
     ball(eye, dark, 0, 0, 0, 0.035, 0.048, 0.023)
+    ball(eye, '#663127', 0, -0.011, 0.012, 0.023, 0.024, 0.016)
+    line(
+      eye,
+      dark,
+      [
+        [0, 0.037, 0.005],
+        [0.03 * i, 0.026, 0.004],
+        [0.045 * i, 0.035, 0],
+      ],
+      0.006,
+    )
     ball(eye, '!#fffdeb', 0.008, 0.014, 0.021, 0.01)
     ball(head, '#f38778', 0.154 * i, -0.1, 0.233, 0.042, 0.022, 0.025)
     line(
@@ -156,14 +172,7 @@ export function atrisa(p) {
   ribbon(hair, 0, -0.174, -0.235, 1.05)
   for (let j = 0; j < 3; j++)
     ball(body, wine, 0, 1.348 + j * 0.048, 0, 0.277, 0.075, 0.248).rotation.z = (j - 1) * 0.12
-  let scarf = group(body, 0.14, 1.417, -0.19),
-    links = []
-  for (let j = 0; j < 10; j++) {
-    scarf = group(scarf, 0, j ? -0.101 : 0, 0)
-    links.push(scarf)
-    box(scarf, wine, 0, -0.052, 0, 0.162, 0.126, 0.041, 0.016)
-  }
-  for (let i = 0; i < 6; i++) cyl(scarf, wine, i * 0.027 - 0.069, -0.143, 0, 0.007, 0.084)
+  const scarf = knitScarf(body)
   line(
     body,
     shoe,
@@ -178,12 +187,18 @@ export function atrisa(p) {
     ],
     0.021,
   )
-  let bag = group(body, 0.351, 0.77, -0.079)
-  bag.rotation.y = 2.14
+  let bag = group(body, 0.37, 0.766, -0.114)
+  bag.rotation.y = 2.42
   bag.rotation.z = 0.1
   box(bag, shoe, 0, 0, 0, 0.369, 0.283, 0.15, 0.046)
   box(bag, leather, 0, 0.041, 0.067, 0.37, 0.168, 0.061, 0.028)
   box(bag, gold, 0, -0.02, 0.101, 0.063, 0.069, 0.021)
+  for (let i of [-1, 1]) {
+    ball(bag, gold, 0.135 * i, 0.063, 0.098, 0.013, 0.013, 0.011, 7)
+    box(bag, leather, 0.118 * i, -0.063, 0.079, 0.031, 0.148, 0.025)
+  }
+  ball(bag, shoe, 0, -0.018, 0.116, 0.012, 0.015, 0.006, 7)
+  bind(hair, head, body, bag, ...legs, ...arms)
   let breath = glow(head, 0, -0.14, 0.36, 0.25, '#edefff', 0.31)
   let phase = 0
   root.tick = (dt, t, speed, seat = 0, reach = 0) => {
@@ -193,19 +208,20 @@ export function atrisa(p) {
     body.position.y = Math.abs(b) * 0.064 + s(t * 2.35) * 0.009 - seat * 0.19
     body.rotation.x = 0.066 * walk + reach * 0.22
     head.rotation.y = s(t * 1.14) * (0.145 - walk * 0.1)
-    head.rotation.z = 0.036 * s(t)
+    head.rotation.z = 0.046 * s(t) + b * 0.026
+    head.rotation.x = 0.024 * c(t * 1.5) - seat * 0.161 + 0.14 * reach - 0.047 * walk
+    hair.rotation.z = 0.043 * s(t * 1.67) + 0.088 * walk * s(phase - 0.6)
     hair.rotation.x = 0.07 * s(t * 1.7) + walk * 0.19
-    eyes.forEach((e) => (e.scale.y = t % 4 > 0.12 ? 1 : 0.12))
+    eyes.forEach((e) => (e.scale.y = 1 - 0.9 * Math.max(0, 1 - Math.abs((t % 4.17) - 0.15) / 0.126)))
     for (let i = 0; i < 2; i++) {
       let n = i ? 1 : -1
       legs[i].rotation.x = b * n * 0.68 - seat * 1.29
       legs[i].position.y = 0.648 + 0.055 * Math.max(0, b * n) - seat * 0.19
       arms[i].rotation.x = -b * n * 0.55 - (i ? reach * 1.06 : 0) - seat * 0.45
     }
-    links.forEach((v, j) => {
-      v.rotation.x = j === 0 ? 0.97 + 0.33 * walk : 0.082 * s(t * 4 - j * 0.55) - 0.07
-      v.rotation.z = j === 0 ? 0.68 : 0.093 * c(t * 3 - j * 0.51)
-    })
+    scarf(t, walk)
+    bag.rotation.z = 0.085 + 0.13 * b
+    bag.rotation.x = 0.043 * s(t * 1.8) + 0.145 * walk * c(phase)
     let f = (t % 3) / 3
     breath.position.set(0, -0.15 + f * 0.23, 0.36 + f * 0.55)
     breath.scale.setScalar(0.18 + f * 0.55)
@@ -236,6 +252,18 @@ export function kitten(p) {
       ball(leg, fur, 0, -0.184, 0.02, 0.055, 0.046, 0.077)
     }
   }
+  for (let side of [-1, 1])
+    for (let j of [-1, 0, 1])
+      line(
+        head,
+        '#ad847e',
+        [
+          [side * 0.065, -0.043, 0.149],
+          [side * 0.144, -0.042 + 0.013 * j, 0.148],
+          [side * 0.229, -0.049 + 0.028 * j, 0.13],
+        ],
+        0.0028,
+      )
   ball(head, '#d78b87', 0, -0.031, 0.15, 0.021, 0.013, 0.012)
   cyl(body, wine, 0, 0.299, 0.183, 0.153, 0.067)
   ribbon(body, 0, 0.342, 0.074, 0.83)
@@ -252,12 +280,13 @@ export function kitten(p) {
     ],
     0.048,
   )
+  bind(head, body, ...legs)
   g.tick = (t, walk, bow = 0) => {
     body.position.y = Math.abs(s(t * 9)) * 0.05 * walk + s(t * 3) * 0.008
     head.rotation.z = s(t * 1.79) * 0.12
     head.rotation.y = c(t * 1.05) * 0.34
     body.rotation.x = bow * 0.59
-    head.rotation.x = bow * 0.37
+    head.rotation.x = bow * 0.49 - 0.107 + 0.068 * s(t * 2.15)
     tail.rotation.z = s(t * 3) * 0.55
     legs.forEach((l, i) => (l.rotation.x = s(t * 12) * walk * (i === 0 || i === 3 ? 0.64 : -0.64)))
   }

@@ -7,6 +7,7 @@ export const pi = Math.PI,
   vec = (...a) => new T.Vector3(...a),
   clamp = (n, a = 0, b = 1) => Math.min(b, Math.max(a, n)),
   ease = (n) => ((n = clamp(n)), n * n * (3 - 2 * n))
+export const compact = matchMedia('(pointer:coarse), (max-width: 700px)').matches
 let seed = 20261225
 export function rand() {
   seed = (seed * 16807) % 2147483647
@@ -64,8 +65,12 @@ export const box = (p, col, x, y, z, w, h, d, r = 0) =>
 export const ball = (p, col, x, y, z, w, h = w, d = w, n = 12) =>
   mesh(
     p,
-    geo('o' + n, () =>
-      n <= 8 ? new T.IcosahedronGeometry(1, 0) : new T.SphereGeometry(1, n, Math.max(5, n * 0.68)),
+    geo('o' + n + (w < 0.082 ? 'small' : ''), () =>
+      n <= 8
+        ? compact || w < 0.082
+          ? new T.OctahedronGeometry(1)
+          : new T.IcosahedronGeometry(1, 0)
+        : new T.SphereGeometry(1, n, Math.max(5, n * 0.68)),
     ),
     col,
     x,
@@ -89,8 +94,10 @@ export const cyl = (p, col, x, y, z, r, h, top = r, n = 16) =>
   )
 export function rod(p, col, a, b, r = 0.025, n = 8) {
   let v = vec(...b).sub(vec(...a)),
-    m = cyl(
+    sides = compact ? Math.min(n, 6) : n,
+    m = mesh(
       p,
+      geo('rod' + sides, () => new T.CylinderGeometry(1, 1, 1, sides, 1, true)),
       col,
       ...vec(...a)
         .addScaledVector(v, 0.5)
@@ -98,7 +105,6 @@ export function rod(p, col, a, b, r = 0.025, n = 8) {
       r,
       v.length(),
       r,
-      n,
     )
   m.quaternion.setFromUnitVectors(vec(0, 1, 0), v.normalize())
   return m
@@ -106,7 +112,13 @@ export function rod(p, col, a, b, r = 0.025, n = 8) {
 export function line(p, col, points, r = 0.025) {
   return mesh(
     p,
-    new T.TubeGeometry(new T.CatmullRomCurve3(points.map((a) => vec(...a))), points.length * 3, r, 6, false),
+    new T.TubeGeometry(
+      new T.CatmullRomCurve3(points.map((a) => vec(...a))),
+      Math.min(32, points.length * 2),
+      r,
+      5,
+      false,
+    ),
     col,
     0,
     0,
@@ -244,6 +256,7 @@ export function pool(p, x, y, z, w, d, color = '#22183e', opacity = 0.65, add = 
   let m = flat(p, soft, x, y, z, w, d, opacity)
   m.rotation.x = -pi / 2
   m.material.color.set(color)
+  m.userData.contact = true
   if (add) m.material.blending = T.AdditiveBlending
   return m
 }
@@ -308,11 +321,56 @@ export function batch(root) {
     )
   }
   root.traverse((m) => {
-    if (!m.isMesh || m.isInstancedMesh || m.material.map || m.material.transparent) return
-    const k = m.geometry.uuid + m.material.type
+    if (!m.isMesh || m.isInstancedMesh || (m.material.transparent && !m.userData.contact)) return
+    const k =
+      m.geometry.uuid +
+      m.material.type +
+      (m.material.map?.uuid ?? '') +
+      ':' +
+      m.material.opacity +
+      ':' +
+      m.material.blending
     if (!sets.has(k)) sets.set(k, [])
     sets.get(k).push(m)
   })
+  // Sweep individual curves into one indexed, vertex-coloured draw per finish.
+  const curves = new Map()
+  for (const [key, items] of sets) {
+    const m = items[0]
+    if (m.geometry.type !== 'TubeGeometry') continue
+    const type = m.material.type
+    if (!curves.has(type)) curves.set(type, [])
+    curves.get(type).push(...items)
+    sets.delete(key)
+  }
+  for (const items of curves.values()) {
+    const points = [],
+      normals = [],
+      colors = [],
+      indices = []
+    for (const m of items) {
+      const offset = points.length / 3,
+        geo = m.geometry.clone()
+      geo.applyMatrix4(new T.Matrix4().multiplyMatrices(inv, m.matrixWorld))
+      points.push(...geo.attributes.position.array)
+      normals.push(...geo.attributes.normal.array)
+      for (let j = 0; j < geo.attributes.position.count; j++) colors.push(...m.material.color.toArray())
+      for (let i of geo.index.array) indices.push(i + offset)
+      m.removeFromParent()
+    }
+    const geo = new T.BufferGeometry(),
+      material = items[0].material.clone()
+    material.vertexColors = true
+    material.color.set(0xffffff)
+    for (const [name, values] of [
+      ['position', points],
+      ['normal', normals],
+      ['color', colors],
+    ])
+      geo.setAttribute(name, new T.Float32BufferAttribute(values, 3))
+    geo.setIndex(indices)
+    mesh(root, geo, material, 0, 0, 0)
+  }
   for (let ms of sets.values()) {
     if (ms.length < 2) continue
     let material = ms[0].material.clone()
@@ -325,6 +383,12 @@ export function batch(root) {
     })
     root.add(inst)
   }
+  // Most former prop pivots are empty once their instances are baked.
+  const groups = []
+  root.traverse((m) => {
+    if (m.isGroup && m !== root) groups.push(m)
+  })
+  for (const g of groups.reverse()) if (!g.children.length) g.removeFromParent()
   return root
 }
 export function snow(p, n, w, h, d, size) {

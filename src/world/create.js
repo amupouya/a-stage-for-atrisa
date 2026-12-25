@@ -1,6 +1,6 @@
 import { keepsake } from './finale.js'
 import { T, pi, s, c, group, place, ball, box, rod, star, glow, pool, lamp, snow } from './craft.js'
-import { street, sky } from './seoul.js'
+import { street, sky, bend } from './seoul.js'
 import { interior, auditorium } from './rooms.js'
 import { atrisa, kitten } from './cast.js'
 import { stops, entry } from '../game/locations.js'
@@ -21,7 +21,7 @@ export function createWorld(world) {
   const stageCat = kitten(hall.g)
   const hem = place(world, new T.HemisphereLight('#ffe9ff', '#ba94bd', 1.33))
   const keyLight = place(world, new T.DirectionalLight('#ffdfbc', 1.81), -7, 10, 5)
-  place(world, new T.DirectionalLight('#95bfff', 1.46), 3, 5, -8)
+  const rim = place(world, new T.DirectionalLight('#95bfff', 1.46), 3, 5, -8)
   let warm = lamp(world, 0, 2, 0, '#ffb05d', 3.3, 5)
   hero.add(warm)
   warm.position.set(-1.6, 2.1, 1.12)
@@ -58,7 +58,12 @@ export function createWorld(world) {
     skyline.visible = name === 'street'
     world.fog = skyline.visible ? streetFog : null
     world.background.set(skyline.visible ? '#334371' : '#1f1123')
-    hem.intensity = skyline.visible ? 1.12 : name === 'theatre' ? 0.6 : 1
+    const cafeLight = name === 'cafe'
+    rim.color.set(cafeLight ? '#ffcd91' : '#95bfff')
+    rim.intensity = cafeLight ? 1.12 : name === 'gallery' ? 1.59 : 1.46
+    hem.color.set(skyline.visible ? '#c5d0ff' : cafeLight ? '#ffdfc8' : '#ffe9ff')
+    warm.intensity = skyline.visible ? 3.3 : 2.7
+    hem.intensity = skyline.visible ? 0.94 : name === 'theatre' ? 0.6 : 0.88
     keyLight.intensity = skyline.visible ? 1.33 : name === 'theatre' ? 0.62 : 1.25
     if (name === 'theatre') {
       model.g.visible =
@@ -78,23 +83,29 @@ export function createWorld(world) {
 
   function animateWeather(dt, t, area) {
     if (area === 'street') {
+      outside.life.tick(t, hero.position.z)
+      const storefront = Math.abs(hero.position.x - bend(hero.position.z))
+      warm.intensity = 2.9 + storefront * 0.92 + 0.31 * c(hero.position.z * 0.785)
       flakes.position.z = hero.position.z - 5
       flakes.tick(dt, t)
       letter.position.y = 0.78 + s(t * 1.9) * 0.061
       letter.rotation.y = 0.19 * s(t)
-      for (let m of feet) m.material.opacity = Math.max(0, m.material.opacity - dt * 0.054)
+      for (let m of feet) {
+        m.material.opacity = Math.max(0, m.material.opacity - dt * 0.054)
+        m.visible = m.material.opacity > 0
+      }
       stars.forEach((m, i) => {
         m.position.y = 1.47 + 0.13 * s(t * 2 + i)
         m.rotation.y = 0.71 * s(t * 1.48 + i)
       })
     }
     for (let { m, pos, delay } of mist) {
-      let f = (t * 0.47 + delay) % 1
+      let f = (t * 0.54 + delay) % 1
       m.position.copy(pos)
       m.position.y += f * 0.78
-      m.position.x += s(t + f * 2) * f * 0.16
-      m.material.opacity = s(pi * f) * 0.31
-      m.scale.setScalar(0.14 + f * 0.42)
+      m.position.x += s(t * 2 + f * 5 + pos.z) * f * 0.23
+      m.material.opacity = s(pi * f) * 0.54
+      m.scale.set(0.19 + f * 0.42, 0.31 + f * 0.66, 1)
     }
   }
   return {

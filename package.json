@@ -6,6 +6,7 @@
     "start": "node server.mjs",
     "test": "node tests/play.mjs",
     "build": "node build.mjs",
+    "art": "node tests/art.mjs",
     "touch": "node tests/touch.mjs",
     "dev": "node server.mjs",
     "format": "prettier --write src tests styles index.html server.mjs build.mjs",
